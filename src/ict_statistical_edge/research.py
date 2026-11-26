@@ -88,21 +88,28 @@ def alignment(direction: int, asof: datetime, biases: dict[str, HTFBias]) -> str
 def simulate(bars: list[Bar], timeframe: str, signal: Signal,
              assumptions: Assumptions, mtf_alignment: str = "unavailable",
              *, outcome_cutoff: datetime | None = None) -> Outcome | None:
-    """Enter next open; never inspect a bar closing after outcome_cutoff."""
+    """Enter next open only when the full planned horizon is observable.
+
+    Check continuity and cutoff using timestamps before inspecting prices. An
+    early barrier hit cannot make an otherwise incomplete horizon eligible.
+    Both barriers within one OHLC bar still resolve pessimistically as a stop;
+    that convention is not observed first-touch ordering.
+    """
     assumptions.validate()
     i = signal.index
     last = i + assumptions.horizon_bars
     if last >= len(bars) or i < 14:
         return None
     interval = timedelta(minutes=TF_MINUTES[timeframe])
+    for j in range(i + 1, last + 1):
+        if outcome_cutoff is not None and bars[j].time + interval > outcome_cutoff:
+            return None
+        if bars[j].time - bars[j - 1].time != interval:
+            return None  # incomplete planned path, independent of realized exit
     risk = _atr(bars, i) * assumptions.stop_atr
     if risk <= 0:
         return None
     entry_bar = bars[i + 1]
-    if entry_bar.time - bars[i].time != interval:
-        return None
-    if outcome_cutoff is not None and entry_bar.time + interval > outcome_cutoff:
-        return None
     spread = _spread(entry_bar, assumptions)
     slip = assumptions.slippage_points_each_side * assumptions.point
     direction = signal.direction
@@ -114,10 +121,6 @@ def simulate(bars: list[Bar], timeframe: str, signal: Signal,
     exit_bar = entry_bar
     for j in range(i + 1, last + 1):
         bar = bars[j]
-        if outcome_cutoff is not None and bar.time + interval > outcome_cutoff:
-            return None
-        if j > i + 1 and bar.time - bars[j - 1].time != interval:
-            return None  # unknown path across missing bars
         ask = _spread(bar, assumptions)
         open_exit = bar.open if direction == 1 else bar.open + ask
         high_exit = bar.high if direction == 1 else bar.high + ask
@@ -159,12 +162,25 @@ def _wilson(wins: int, decided: int) -> tuple[float, float] | None:
 
 
 def summarize(outcomes: list[Outcome]) -> dict:
+    """Describe OHLC-policy outcomes, not calibrated trading probabilities.
+
+    WIN means a target barrier event and LOSS a stop barrier event, including
+    pessimistically resolved ambiguous bars. Profitable timeouts remain TIMEOUT.
+    The legacy TP metric and Wilson interval condition on a barrier being hit.
+    Wilson intervals are descriptive and do not account for event dependence.
+    """
     values = [o.net_r for o in outcomes if o.net_r is not None]
     wins = sum(v > 0 for v in values)
     losses = sum(v < 0 for v in values)
     targets = sum(o.status in ("target", "target_gap") for o in outcomes)
     stops = sum(o.status in ("stop", "stop_gap", "ambiguous_stop") for o in outcomes)
+    timeouts = sum(o.status == "timeout" for o in outcomes)
     decided = targets + stops
+    total = decided + timeouts
+    if total != len(outcomes):
+        raise ValueError("unknown outcome status")
+    conditional_tp = round(targets / decided, 4) if decided else None
+    conditional_wilson = _wilson(targets, decided)
     gross_win = sum(v for v in values if v > 0)
     gross_loss = -sum(v for v in values if v < 0)
     equity = peak = drawdown = 0.0
@@ -175,10 +191,20 @@ def summarize(outcomes: list[Outcome]) -> dict:
     return {
         "count": len(values), "wins": wins, "losses": losses,
         "targets": targets, "stops": stops,
-        "timeouts": sum(o.status == "timeout" for o in outcomes),
+        "timeouts": timeouts,
         "ambiguous_stops": sum(o.status == "ambiguous_stop" for o in outcomes),
-        "p_tp_before_sl": round(targets / decided, 4) if decided else None,
-        "wilson_95_tp_before_sl": _wilson(targets, decided),
+        "p_win": targets / total if total else None,
+        "p_loss": stops / total if total else None,
+        "p_timeout": timeouts / total if total else None,
+        "probability_events": total,
+        "p_tp_before_sl_conditional_on_barrier": conditional_tp,
+        "wilson_95_tp_before_sl_conditional_on_barrier": conditional_wilson,
+        "p_tp_before_sl": conditional_tp,
+        "wilson_95_tp_before_sl": conditional_wilson,
+        "probability_semantics": ("p_win/p_loss/p_timeout are unconditional OHLC-policy frequencies; "
+                                  "ambiguous bars count as LOSS, not observed SL-first events. "
+                                  "p_tp_before_sl and wilson_95_tp_before_sl are legacy conditional "
+                                  "aliases given a barrier hit; Wilson ignores event dependence."),
         "profitable_fraction_all": round(wins / len(values), 4) if values else None,
         "average_winner_net_r": round(gross_win / wins, 4) if wins else None,
         "average_loser_net_r": round(-gross_loss / losses, 4) if losses else None,
@@ -212,7 +238,7 @@ def research(datasets: dict[str, list[Bar]], assumptions: Assumptions) -> dict:
         cut1 = start + (end - start) * 0.6
         cut2 = start + (end - start) * 0.8
         outcomes = []
-        candidate_count = sealed = 0
+        candidate_count = sealed = excluded_boundary = 0
         for signal in detect(bars):
             if recent_break[signal.index] > signal.index - 20:
                 continue  # pattern lookback crosses an unobserved interval
@@ -221,18 +247,24 @@ def research(datasets: dict[str, list[Bar]], assumptions: Assumptions) -> dict:
             if close_time >= cut2:
                 sealed += 1
                 continue
+            partition_cutoff = cut1 if close_time < cut1 else cut2
+            if close_time + interval * assumptions.horizon_bars > partition_cutoff:
+                excluded_boundary += 1
+                continue  # purge full planned horizon before observing the exit
             context = {**biases, "M15": m15_bias} if tf == "M5" else biases
             outcome = simulate(bars, tf, signal, assumptions,
                                alignment(signal.direction, close_time, context),
-                               outcome_cutoff=cut2)
+                               outcome_cutoff=partition_cutoff)
             if outcome is not None:
                 outcomes.append(outcome)
-        # Calendar split; labels crossing a boundary are purged. The final
-        # holdout remains sealed until a later frozen-candidate protocol.
+        # Calendar split; full planned horizons crossing a boundary are purged,
+        # regardless of their realized exits. The previously examined holdout
+        # is development data; a future final test needs a fresh frozen period.
         groups: dict[str, list[Outcome]] = {}
         for o in outcomes:
-            partition = ("train" if o.entry_time < cut1 and o.exit_time <= cut1 else
-                         "validation" if cut1 <= o.entry_time < cut2 and o.exit_time <= cut2 else "purged")
+            planned_end = o.signal_time + interval * assumptions.horizon_bars
+            partition = ("train" if o.entry_time < cut1 and planned_end <= cut1 else
+                         "validation" if cut1 <= o.entry_time < cut2 and planned_end <= cut2 else "purged")
             if partition == "purged":
                 continue
             key = f"{partition}|{o.pattern}|{'buy' if o.direction == 1 else 'sell'}|{o.alignment}"
@@ -240,6 +272,7 @@ def research(datasets: dict[str, list[Bar]], assumptions: Assumptions) -> dict:
         result["timeframes"][tf] = {
             "bars": len(bars), "candidate_signals": candidate_count,
             "evaluated_signals": len(outcomes),
+            "excluded_full_horizon_boundary": excluded_boundary,
             "cut1_utc": cut1.isoformat(), "cut2_utc": cut2.isoformat(),
             "sealed_holdout_signals": sealed,
             "groups": {key: summarize(value) for key, value in sorted(groups.items())},

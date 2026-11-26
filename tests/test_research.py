@@ -159,12 +159,10 @@ class ResearchTests(unittest.TestCase):
         cutoff = series[22].time
         self.assertIsNone(simulate(series, "M5", signal, assumption, outcome_cutoff=cutoff))
 
-        # A trade decided in a bar closing exactly at the cutoff remains valid.
+        # A fast stop still cannot admit a planned horizon crossing the cutoff.
         series[21] = Bar(series[21].time, 100, 101, 97, 100, 100, 0)
         result = simulate(series, "M5", signal, assumption, outcome_cutoff=cutoff)
-        self.assertIsNotNone(result)
-        self.assertEqual(result.status, "stop")
-        self.assertEqual(result.exit_time, cutoff)
+        self.assertIsNone(result)
 
     def test_research_passes_holdout_cutoff_to_simulation(self):
         datasets = {tf: bars(100, minutes) for tf, minutes in

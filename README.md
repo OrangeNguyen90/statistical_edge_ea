@@ -1,6 +1,6 @@
 # ICT Statistical Edge EA — broker-data research
 
-This independent project tests closed-bar price patterns on MT5 broker history. It contains **no trading EA or order-sending code**. The current decision is `NO VALIDATED EDGE / NO TRADE`.
+This independent project tests closed-bar price patterns on MT5 broker history. It contains **no trading EA or order-sending code**. The current decision is `NO VALIDATED EDGE / NO TRADE`. See [current project state](PROJECT_STATE.md) and [the experiment registry](EXPERIMENT_REGISTRY.md).
 
 ## Current evidence
 
@@ -23,7 +23,7 @@ $env:PYTHONPATH = 'src'
 .venv/Scripts/python.exe -m ict_statistical_edge.cli research --data-dir datasets/Exness-MT5Trial6/EURUSD --symbol EURUSD --point 0.00001 --slippage-points-each-side 2 --commission-r-round-turn 0.05 --stop-atr 1 --reward-risk 2 --horizon-bars 24 --output reports/generated/EURUSD_screen_rr2.json
 ```
 
-`mt5_export` reads broker rates and never sends orders. Its `--end` date is exclusive. Broker history access can be limited by the terminal's `Max. bars in chart` setting; check the source metadata rather than assuming the requested window is available. `MetaTrader5` is optional for analyzing existing CSVs. The alternative [MQL5 closed-bar exporter](mql5/Scripts/ExportClosedBars.mq5) has not been compiled here.
+`mt5_export` reads broker rates and never sends orders. Its `--end` date is exclusive. Broker history access can be limited by the terminal's `Max. bars in chart` setting; check the source metadata rather than assuming the requested window is available. `MetaTrader5` is optional for analyzing existing CSVs. The alternative [MQL5 closed-bar exporter](mql5/Scripts/ExportClosedBars.mq5) compiled with zero errors/warnings on 2026-11-26; it was not run.
 
 The OHLC simulator enters at the next bar open, uses the broker's spread snapshot as a constant spread within each bar, excludes paths crossing missing candles and assigns an ambiguous stop/target bar to the stop. Slippage and commission values above are **research assumptions**, not verified broker charges. Do not use its output as a real-tick or live performance claim.
 
@@ -43,3 +43,16 @@ $env:PYTHONPATH = 'src'
 ```
 
 The command refuses to overwrite an existing report. It loads and validates the full source CSV, but creates examples only from the closed-bar development prefix ending 2026-05-01 UTC. Its outcomes use assumed execution costs and OHLC fills. Block-bootstrap utilities are available separately for descriptive uncertainty; they do not correct multiple testing or establish a tradable edge.
+
+## M5 conditional probabilities and independent risk
+
+The [2026-11-26 fixed experiment](reports/M5_CONDITIONAL_20261126.md) actually trained and evaluated three-way WIN/LOSS/TIMEOUT logistic and small neural classifiers on M5 with closed M15/H1/H4/D1 context. Separate chronological calibration, full-horizon purging and embargo are enforced. The frequency reference outperformed all learned variants on 19,978 development evaluation events; all learned diagnostic selections had negative mean net R. These are OHLC-policy outcomes and overlapping events, not tick-verified trades or an untouched holdout.
+
+```powershell
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m ict_statistical_edge.conditional_experiment --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/EURUSD_m5_conditional_new.json
+```
+
+The [protocol](docs/M5_CONDITIONAL_PROTOCOL.md) fixes data, parameters, calibration and diagnostics. The [research risk engine](docs/RISK_ENGINE.md) separately enforces risk budgets and restart-persistent halts; its execution permission is always false. No model inference or risk result authorizes sending an order.
+
+The simulator now checks full planned horizon continuity before prices and purges full horizons at screen boundaries. Earlier screen reports retain historical results from their prior eligibility semantics. Summaries now expose unconditional `p_win`, `p_loss`, `p_timeout`; retained `p_tp_before_sl` aliases are explicitly conditional on reaching a barrier and exclude timeouts. See [the audit explanation](reports/M5_CONDITIONAL_20261126.md).

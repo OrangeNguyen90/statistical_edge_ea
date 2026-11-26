@@ -95,8 +95,9 @@ class DatasetTests(unittest.TestCase):
         cutoff = series[23].time + timedelta(minutes=5)
         raw = simulate(series, "M5", Signal("range_breakout", 1, 20), assumptions,
                        outcome_cutoff=cutoff)
-        self.assertIsNotNone(raw)
-        self.assertEqual(raw.status, "target")
+        # Shared simulator and builder both require a complete planned horizon,
+        # even when the target could be reached before the missing interval.
+        self.assertIsNone(raw)
         result = build_train_dataset_with_diagnostics(series, "M5", assumptions, cutoff)
         self.assertFalse(any(s.pattern == "range_breakout" and
                              s.signal_time == series[21].time.isoformat()
