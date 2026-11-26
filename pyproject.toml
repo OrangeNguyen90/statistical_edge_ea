@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ict-statistical-edge-ea"
+version = "0.1.0"
+description = "Reproducible, fail-closed market pattern research for a future MT5 EA"
+requires-python = ">=3.11"
+dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+mt5 = ["MetaTrader5>=5.0"]
+ml = ["numpy>=1.26,<3"]
+
+[project.scripts]
+ict-edge = "ict_statistical_edge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
