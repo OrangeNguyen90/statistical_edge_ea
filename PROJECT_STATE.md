@@ -4,6 +4,34 @@ Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No o
 
 ## Latest implementation and evidence
 
+### Master-request upgrade (latest, 2026-11-30)
+
+- Completed [repository/request audit](reports/MASTER_AUDIT_20261130.md) and
+  [source/context implementation report](reports/MASTER_IMPLEMENTATION_20261130.md).
+  Registered MASTER-DATA-001 in `8f92a29` before implementation/execution.
+- Added immutable CFTC snapshots and three-family/two-scope parsing, as-of
+  revisions, staleness and exact ML/DL feature contracts; descriptive COT/OI,
+  IPDA/ADR, synchronized strength, monthly seasonality and DST anchor functions.
+  Source qualification is executable; new features are not wired into old models.
+- Actual local TFF import: 3,625 reports, 107 financial market codes, 18,125
+  group observations / 535 series, 2026-01-06–2026-10-13. Availability begins
+  2026-11-30T08:16:16.000441Z. All 2,140 window checks fail 14-day staleness.
+  No historical backdating, commodity-ranking result or new model fit.
+- Final full suite: **128 tests passed, 7.978 seconds, exit 0**. Editor diagnostics
+  clear. Existing M5-EPISODE saved-result verifier still passes; five original
+  broker hashes and 134,431 rows reconciled. New source/context functions are
+  software-tested, not evidence of forecast value.
+- [Source registry](docs/DATA_SOURCE_REGISTRY.md), [mathematical definitions](docs/ICT_MATHEMATICAL_SPEC.md)
+  and [hypotheses/ML-DL gates](docs/HYPOTHESIS_REGISTRY.md) distinguish implemented
+  behavior from deferred work. No new MQL5 compile, ONNX, golden comparison,
+  broker backtest, demo or live action ran. Full master-request EA remains incomplete.
+- Latest JSON: `reports/generated/master_source_qualification_20261130_v2.json`,
+  SHA-256 `c64ade8b22a344bf5a6424d8860e018d454ade7a89f0686c2a4b60d13eb69511`.
+  Git baseline bundle: `runtime/snapshots/inherited_master_20261130.bundle`
+  contains history through `965eced`. Original attachment and raw data preserved.
+
+### Earlier 2026-11-30 episode evidence (retained)
+
 - Completed [M5-EPISODE-001 and its implementation/test report](reports/IMPLEMENTATION_RESEARCH_20261130.md). The causal schedule reserves full two-hour intervals before labels/context are inspected: 2,231 scheduled decisions, 1,953 label/context matches, 278 retained exclusions.
 - The separate preliminary development gate failed all four criteria. No new neural/PyTorch training ran. The later monthly comparison scored 723 decisions in January/March/April 2026; February's 223 decisions were unavailable for model scoring because calibration had no TIMEOUT examples. Calibrated logistic Brier 0.391809 versus global frequency 0.375716; 26 EV-selected decisions averaged -0.537763 assumed net R. Keep the negative result; all dates remain development.
 - Extended CSV iteration, bounded-memory profiling and chunked hashing; verified 134,431 original broker rows and unchanged hashes. M5 scan peak was 60,460 Python-tracked bytes, not total process/training memory. Feature/label construction and fitting still use RAM; no distributed or billion-row result is claimed.

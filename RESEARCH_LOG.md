@@ -1,5 +1,52 @@
 # Research log
 
+## 2026-11-30 — Master request audit and causal source/context implementation
+
+- Read the complete attached master prompt (SHA-256
+  `40fd316782d015be213c0c551d020deec85e347de032d23f29f8782570eff838`) without editing it.
+  Inspected repository inventory, source algorithms, tests, protocols, past
+  reports, risk and export paths. Clean inherited HEAD `965eced`; snapshotted
+  with `git bundle create runtime/snapshots/inherited_master_20261130.bundle --all`
+  and verified with `git bundle verify runtime/snapshots/inherited_master_20261130.bundle`.
+- Applied Python fact-grounded coding: existing interpreter configured to
+  `.venv/Scripts/python.exe`, Python 3.12.8; no new packages. Baseline unittest
+  reported 100 passed in 10.473s (PowerShell Tee/stderr wrapper exit 1 recorded,
+  not mistaken for a failed unittest). Final direct process exit confirmed 0.
+- Read CFTC overview and Disaggregated explanatory notes in browser. Read-only
+  inspection of `global_futures_oi` / `crawl_data_finance` source/headers/schema
+  confirmed potential reuse and missing release-vintage guarantees. No database
+  connection, credentials, related-project mutation or paid-source scraping.
+- Registered MASTER-DATA-001 in `8f92a29` before source execution. Git required
+  sandbox escalation and command-local `-c safe.directory=E:/Project/ict_statistical_edge_ea`
+  because sandbox/user ownership differs; no global configuration changes.
+- Added source/context code and 28 software tests. Implemented Legacy,
+  Disaggregated and TFF local parsing, immutable raw/normalized manifests,
+  re-derivation checks, as-of revisions, freshness, COT/OI statistics, feature
+  packets, IPDA/ADR/ranking/seasonality and DST timestamp anchors. Preserved
+  existing model/risk behavior; no new feature used by old model weights.
+- Ran the exact import, source qualification v1/v2, focused/full test and
+  saved-evidence verification commands listed in
+  [the implementation report](reports/MASTER_IMPLEMENTATION_20261130.md#tái-lập).
+  The report also retains the exact inline hash/count verification command.
+- Actual CFTC local import: 3,625 report rows / 107 financial market codes /
+  18,125 group observations / 535 series; dates 2026-01-06–2026-10-13. All
+  observations available only from 2026-11-30T08:16:16.000441Z. At max_age 14
+  days, all 2,140 registered window checks unavailable; v2 reason is
+  `stale_observation`. No guessed publication date or historical macro feature.
+- Real broker audit: unchanged original hashes, 134,431 rows including 391 D1
+  bars. Existing M5-EPISODE verifier independently reconciles its saved evidence
+  and current unchanged source/protocol hashes; no old empirical result overwritten.
+- Final full suite: 128 tests passed in 7.978s, process exit 0. New code/test
+  editor diagnostics clear. No new market training, broker backtest, MQL5
+  compile, ONNX/golden parity or forward test ran. Inherited ML/MLP fixture
+  training in unittest verifies software only.
+- Latest output SHA-256:
+  `c64ade8b22a344bf5a6424d8860e018d454ade7a89f0686c2a4b60d13eb69511`.
+  Raw/snapshots/generated results remain ignored. Next evidence gate: qualified
+  commodity vintages/roll/calendar/mapping and verified execution costs/ticks,
+  then preregistered matched-baseline feature trials. No neural escalation after
+  failed baseline gates; SIGNAL ONLY / NO TRADE retained. Full EA incomplete.
+
 ## 2026-11-30 — causal opportunity research, multi-source snapshots and testing
 
 - Read the project rules and inherited state; Git working tree was clean at `c04d4fe`. Before editing, created `runtime/snapshots/inherited_20261130.bundle` with `git bundle create runtime/snapshots/inherited_20261130.bundle --all`; SHA-256 `255b38c98bbdc8c39cfb056557fce15e632e516405936dac90fa06a61cdffc84`. No raw data, reports or user changes were removed.

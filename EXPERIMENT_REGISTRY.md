@@ -2,7 +2,7 @@
 
 | ID | Status | Protocol | Evidence |
 | --- | --- | --- | --- |
-| MASTER-DATA-001 | Registered before implementation; engineering/source qualification only, no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md) | [Repository and requirement audit](reports/MASTER_AUDIT_20261130.md); new feature performance trials remain unrun |
+| MASTER-DATA-001 | Completed source qualification; all 2,140 COT window checks stale; no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md), registration commit 8f92a29 | [Audit](reports/MASTER_AUDIT_20261130.md), [implementation/result](reports/MASTER_IMPLEMENTATION_20261130.md); 128 tests passed; new feature performance trials remain unrun |
 | Inherited pattern screens | Historical development; superseded eligibility semantics | [Research protocol](docs/RESEARCH_PROTOCOL.md) | [Original phase gate](reports/PHASE2_TO_7_GATE.md); historical outputs retained, not silently recomputed |
 | M15-BINARY-001 | Completed exploratory trial, no validated edge | [Frozen M15 protocol](docs/ML_EXPERIMENT_PROTOCOL.md) | [2026-11-19 findings](reports/ML_DL_EXPLORATORY_20261119.md) |
 | M5-COND-001 | Completed; progression rejected, no validated edge | [M5 conditional protocol](docs/M5_CONDITIONAL_PROTOCOL.md) | [2026-11-26 result](reports/M5_CONDITIONAL_20261126.md); 19,978 evaluation events; all learned variants worse than frequency reference |
@@ -14,6 +14,14 @@ registers pattern/direction frequency and M5 logistic, a global frequency
 reference, and one conditional M5+HTF MLP that was not run after gate failure.
 Raw and calibrated comparisons and the fixed temperature grid remain visible.
 All use previously studied development data; no final holdout is designated.
+
+MASTER-DATA-001 only qualifies sources and software. It does not register or
+execute a predictive COT/seasonality/IPDA/ranking trial. Monthly context/DST
+functions were tested solely with artificial unit fixtures as supporting
+engineering. [Candidate hypotheses and ML/DL integration gates](docs/HYPOTHESIS_REGISTRY.md)
+are proposals requiring separate concrete registration, not completed studies.
+Both source-qualification JSON versions are preserved; v2 refines the missing/
+stale/short-history reason codes without changing eligibility or fitting a model.
 
 M5-EPISODE-001 was registered in `cca954c`. A feasibility amendment in `8f13c8e`
 reduced the per-class minimum from 20 to 1 before its first schedule or fit,

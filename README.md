@@ -2,6 +2,30 @@
 
 This independent project tests closed-bar price patterns on MT5 broker history. It contains **no trading EA or order-sending code**. The current decision is `NO VALIDATED EDGE / NO TRADE`. See [current project state](PROJECT_STATE.md) and [the experiment registry](EXPERIMENT_REGISTRY.md).
 
+## Master upgrade: source qualification and causal context
+
+The [master request audit](reports/MASTER_AUDIT_20261130.md) maps every requested
+section to implemented evidence and missing gates. The new [CFTC importer](src/ict_statistical_edge/cot_data.py)
+preserves raw CSV/TXT, separates Legacy/Disaggregated/TFF and futures/combined
+scope, verifies hashes and blocks historical backdating. The [as-of contract](src/ict_statistical_edge/point_in_time.py)
+handles revisions and exact ML/DL input schemas; [market context](src/ict_statistical_edge/market_context.py)
+implements descriptive IPDA/ADR, synchronized strength, monthly seasonality
+and DST-safe timestamp anchors. These features are not empirically validated
+or automatically connected to the existing models.
+
+See [sources](docs/DATA_SOURCE_REGISTRY.md), [formulas and ICT definitions](docs/ICT_MATHEMATICAL_SPEC.md),
+[hypotheses and ML/DL integration](docs/HYPOTHESIS_REGISTRY.md), and the
+[actual implementation result](reports/MASTER_IMPLEMENTATION_20261130.md).
+The existing local CFTC TFF file has 107 financial market codes but is stale;
+it does not provide a qualified commodity universe or historical entry features.
+
+```powershell
+$env:PYTHONPATH='src'
+# Choose NEW output paths; existing raw snapshots/reports are never overwritten.
+& .venv/Scripts/python.exe -m ict_statistical_edge.cot_data --source E:/Project/global_futures_oi/data/cfc/raw/FinFutYY.txt --output-dir datasets/reference/CFTC_TFF_new --family tff --scope futures_only
+& .venv/Scripts/python.exe -m ict_statistical_edge.source_qualification --snapshot datasets/reference/CFTC_TFF_new --broker-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/master_source_new.json
+```
+
 ## Current evidence
 
 The read-only MT5 Python exporter collected EURUSD history from `Exness-MT5Trial6`, 2025-08-01 through 2026-10-30 UTC. Five UTC CSV files and source hashes are stored locally in `datasets/Exness-MT5Trial6/EURUSD/`. These files are ignored by Git. See [the phase 2–7 gate report](reports/PHASE2_TO_7_GATE.md), [quality profile](reports/generated/EURUSD_quality_profile.json), and [scenario comparison](reports/generated/EURUSD_scenarios.json).
