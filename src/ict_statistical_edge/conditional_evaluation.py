@@ -152,7 +152,9 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
                          max_label_horizon: timedelta = timedelta(hours=2),
                          calibration_days: int = 14, embargo: timedelta = timedelta(hours=2),
                          epochs: int = 80, learning_rate: float = 0.03, seed: int = 42,
-                         min_class_events: int = 20, bootstrap_repetitions: int = 1000) -> dict:
+                         min_class_events: int = 20, bootstrap_repetitions: int = 1000,
+                         model_variants: tuple[str, ...] = ("logistic_m5", "mlp_m5", "mlp_m5_htf"),
+                         include_pattern_direction_baseline: bool = False) -> dict:
     """Train/temperature-calibrate/evaluate separate chronological partitions.
 
     Future folds never choose prior-fold models, scaling, temperatures or class
@@ -161,6 +163,13 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
     """
     if not samples or not windows:
         raise ValueError("samples and windows must be nonempty")
+    available_variants = {"logistic_m5", "mlp_m5", "mlp_m5_htf"}
+    if (not isinstance(model_variants, tuple) or not model_variants or
+            any(not isinstance(name, str) or name not in available_variants for name in model_variants) or
+            len(set(model_variants)) != len(model_variants)):
+        raise ValueError("model_variants must be a nonempty tuple of distinct registered names")
+    if not isinstance(include_pattern_direction_baseline, bool):
+        raise ValueError("include_pattern_direction_baseline must be boolean")
     for value, name in ((epochs, "epochs"), (calibration_days, "calibration_days"),
                         (min_class_events, "min_class_events"), (bootstrap_repetitions, "bootstrap_repetitions")):
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
@@ -179,6 +188,7 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
         raise ValueError("M5 feature schema must be nonempty")
     local_columns = [names.index(name) for name in local_names]
     times, planned, rows, labels, returns, ambiguous = [], [], [], [], [], []
+    groups = []
     for sample in samples:
         signal, entry, exit_, plan = map(_time, (sample.signal_time, sample.entry_time,
                                                sample.exit_time, sample.planned_end_time))
@@ -208,6 +218,12 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
         labels.append(sample.outcome)
         returns.append(sample.net_r)
         ambiguous.append(sample.status == "ambiguous_stop")
+        if include_pattern_direction_baseline:
+            if (not isinstance(getattr(sample, "pattern", None), str) or not sample.pattern or
+                    not isinstance(getattr(sample, "direction", None), int) or
+                    isinstance(sample.direction, bool) or sample.direction not in (-1, 1)):
+                raise ValueError("invalid pattern/direction baseline group")
+            groups.append((sample.pattern, sample.direction))
     x, y, r = np.asarray(rows), np.asarray(labels), np.asarray(returns)
     folds, pooled = [], {}
     previous_end = None
@@ -228,6 +244,7 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
             "train_class_counts": dict(zip(CLASSES, np.bincount(y[train], minlength=3).tolist())),
             "calibration_class_counts": dict(zip(CLASSES, np.bincount(y[cal], minlength=3).tolist())),
             "test_class_counts": dict(zip(CLASSES, np.bincount(y[test], minlength=3).tolist())),
+            "test_all_event_mean_net_r": float(r[test].mean()) if len(test) else None,
             "excluded_train_horizon_or_embargo": sum(s < cal_start and p > train_end for s, p in zip(times, planned)),
             "excluded_calibration_horizon_or_embargo": sum(cal_start <= s < start and p > cal_end for s, p in zip(times, planned)),
             "excluded_test_horizon": sum(start <= s < end and p > end for s, p in zip(times, planned)),
@@ -258,9 +275,23 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
 
         frequencies = (np.bincount(y[train], minlength=3) + 1) / (len(train) + 3)
         fold["models"]["class_frequency"] = {"forecast": record("class_frequency", np.tile(frequencies, (len(test), 1)))}
+        if include_pattern_direction_baseline:
+            # Laplace smoothing is fitted on training only. Unknown groups use
+            # the global training reference; no test class informs the table.
+            counts = {}
+            for index in train:
+                counts.setdefault(groups[index], np.ones(3))[y[index]] += 1
+            table = {key: value / value.sum() for key, value in counts.items()}
+            predictions = np.array([table.get(groups[index], frequencies) for index in test])
+            fold["models"]["pattern_direction_frequency"] = {
+                "training_group_probabilities": {
+                    f"{key[0]}:{key[1]}": value.tolist() for key, value in sorted(table.items())},
+                "forecast": record("pattern_direction_frequency", predictions)}
         for name, columns, mlp in (("logistic_m5", local_columns, False),
                                     ("mlp_m5", local_columns, True),
                                     ("mlp_m5_htf", list(range(len(names))), True)):
+            if name not in model_variants:
+                continue
             model_x = standardized[:, columns]
             params, convergence = _fit(model_x[train], y[train], mlp=mlp, epochs=epochs, rate=learning_rate, seed=seed)
             cal_logits, test_logits = _logits(model_x[cal], params), _logits(model_x[test], params)
@@ -285,7 +316,8 @@ def evaluate_conditional(samples: list, windows: list[EvaluationWindow], *,
             "hidden_layers": [8, 4], "l2_gradient_coefficient": 0.001, "temperature_grid": list(TEMPERATURES),
             "calibration_days": calibration_days, "embargo_seconds": embargo.total_seconds(),
             "max_label_horizon_seconds": max_label_horizon.total_seconds(), "min_class_events": min_class_events,
-            "bootstrap_repetitions": bootstrap_repetitions},
+            "bootstrap_repetitions": bootstrap_repetitions, "model_variants": list(model_variants),
+            "include_pattern_direction_baseline": include_pattern_direction_baseline},
         "features": names, "folds": folds, "pooled": aggregate,
         "limitations": ["All dates are previously studied development history, not fresh final holdout.",
             "Overlapping pattern events are not independent trades or a portfolio.",

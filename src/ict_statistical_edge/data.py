@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import csv
 from bisect import bisect_right
+from collections import deque
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+import hashlib
+from math import isfinite
 from pathlib import Path
 from statistics import median
 from zoneinfo import ZoneInfo
@@ -50,22 +54,37 @@ def _parse_time(raw: str, broker_tz: ZoneInfo | None) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def load_csv(path: str | Path, timeframe: str, broker_timezone: str | None = None,
-             expected_symbol: str | None = None) -> tuple[list[Bar], Quality]:
-    """Reject malformed/duplicate/unsorted prices. Report gaps without inventing bars."""
+def sha256_file(path: str | Path) -> str:
+    """Hash bulk input without loading the file into memory."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def iter_csv(path: str | Path, timeframe: str, broker_timezone: str | None = None,
+             expected_symbol: str | None = None) -> Iterator[Bar]:
+    """Stream strict, ordered broker bars with O(1) retained parser state.
+
+    Validation is lazy: exhaust the iterator to certify the entire file.
+    No sorting, deduplication, resampling or missing-candle invention occurs.
+    """
     if timeframe not in TF_MINUTES:
         raise ValueError(f"unsupported timeframe: {timeframe}")
     tz = ZoneInfo(broker_timezone) if broker_timezone else None
-    bars: list[Bar] = []
-    missing_spread = gaps = zero_volume = suspect_outliers = 0
-    interval = timedelta(minutes=TF_MINUTES[timeframe])
+    previous = None
     with Path(path).open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         required = {"timestamp", "open", "high", "low", "close", "tick_volume"}
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
             raise ValueError(f"CSV requires columns {sorted(required)}")
+        if len(reader.fieldnames) != len(set(reader.fieldnames)):
+            raise ValueError("CSV has duplicate column names")
         for line, row in enumerate(reader, start=2):
             try:
+                if None in row or any(value is None for value in row.values()):
+                    raise ValueError("row width differs from header")
                 if expected_symbol and row.get("symbol") not in (None, expected_symbol):
                     raise ValueError("symbol differs from requested symbol")
                 if row.get("timeframe") not in (None, timeframe):
@@ -75,30 +94,59 @@ def load_csv(path: str | Path, timeframe: str, broker_timezone: str | None = Non
                 volume = int(row["tick_volume"])
                 raw_spread = row.get("spread_points", "")
                 spread = float(raw_spread) if raw_spread not in (None, "") else None
-                from math import isfinite
                 if not all(map(isfinite, (o, h, l, c))) or l <= 0 or l > min(o, c) or h < max(o, c):
                     raise ValueError("invalid OHLC")
                 if volume < 0 or (spread is not None and (not isfinite(spread) or spread < 0)):
                     raise ValueError("invalid volume or spread")
-                if bars and stamp <= bars[-1].time:
+                if previous is not None and stamp <= previous:
                     raise ValueError("timestamps duplicate or out of order")
-                if bars and stamp - bars[-1].time > interval:
-                    gaps += 1
-                if spread is None:
-                    missing_spread += 1
-                if volume == 0:
-                    zero_volume += 1
-                if len(bars) >= 20:
-                    baseline = median(x.high - x.low for x in bars[-20:])
-                    if baseline > 0 and h - l > 10 * baseline:
-                        suspect_outliers += 1
-                bars.append(Bar(stamp, o, h, l, c, volume, spread))
+                previous = stamp
+                bar = Bar(stamp, o, h, l, c, volume, spread)
             except (ValueError, TypeError, KeyError) as exc:
                 raise ValueError(f"{path}:{line}: {exc}") from exc
-    if not bars:
+            yield bar
+    if previous is None:
         raise ValueError(f"empty CSV: {path}")
-    return bars, Quality(len(bars), gaps, missing_spread, zero_volume, suspect_outliers,
-                         bars[0].time.isoformat(), bars[-1].time.isoformat())
+
+
+def _consume_csv(path: str | Path, timeframe: str, broker_timezone: str | None,
+                 expected_symbol: str | None, *, retain: bool) -> tuple[list[Bar], Quality]:
+    bars: list[Bar] = []
+    ranges: deque[float] = deque(maxlen=20)
+    rows = gaps = missing_spread = zero_volume = suspect_outliers = 0
+    first = previous = None
+    if timeframe not in TF_MINUTES:
+        raise ValueError(f"unsupported timeframe: {timeframe}")
+    interval = timedelta(minutes=TF_MINUTES[timeframe])
+    for bar in iter_csv(path, timeframe, broker_timezone, expected_symbol):
+        if previous is not None and bar.time - previous > interval:
+            gaps += 1
+        first = bar.time if first is None else first
+        previous = bar.time
+        rows += 1
+        missing_spread += int(bar.spread_points is None)
+        zero_volume += int(bar.tick_volume == 0)
+        if len(ranges) == 20:
+            baseline = median(ranges)
+            suspect_outliers += int(baseline > 0 and bar.high - bar.low > 10 * baseline)
+        ranges.append(bar.high - bar.low)
+        if retain:
+            bars.append(bar)
+    assert first is not None and previous is not None
+    return bars, Quality(rows, gaps, missing_spread, zero_volume, suspect_outliers,
+                         first.isoformat(), previous.isoformat())
+
+
+def scan_csv(path: str | Path, timeframe: str, broker_timezone: str | None = None,
+             expected_symbol: str | None = None) -> Quality:
+    """Validate/profile an entire export retaining only twenty rolling ranges."""
+    return _consume_csv(path, timeframe, broker_timezone, expected_symbol, retain=False)[1]
+
+
+def load_csv(path: str | Path, timeframe: str, broker_timezone: str | None = None,
+             expected_symbol: str | None = None) -> tuple[list[Bar], Quality]:
+    """Load validated bars in memory; use scan_csv for bounded-memory profiling."""
+    return _consume_csv(path, timeframe, broker_timezone, expected_symbol, retain=True)
 
 
 def closed_prefix(bars: list[Bar], timeframe: str, asof: datetime) -> list[Bar]:
