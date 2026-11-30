@@ -5,6 +5,19 @@
 | Inherited pattern screens | Historical development; superseded eligibility semantics | [Research protocol](docs/RESEARCH_PROTOCOL.md) | [Original phase gate](reports/PHASE2_TO_7_GATE.md); historical outputs retained, not silently recomputed |
 | M15-BINARY-001 | Completed exploratory trial, no validated edge | [Frozen M15 protocol](docs/ML_EXPERIMENT_PROTOCOL.md) | [2026-11-19 findings](reports/ML_DL_EXPLORATORY_20261119.md) |
 | M5-COND-001 | Completed; progression rejected, no validated edge | [M5 conditional protocol](docs/M5_CONDITIONAL_PROTOCOL.md) | [2026-11-26 result](reports/M5_CONDITIONAL_20261126.md); 19,978 evaluation events; all learned variants worse than frequency reference |
-| M5-EPISODE-001 | REGISTERED 2026-11-30 before execution | [Frozen episode protocol](docs/M5_EPISODE_PROTOCOL.md) | Two candidates plus one conditionally registered MLP; causal two-hour reservation; preliminary gate before monthly development evaluation |
+| M5-EPISODE-001 | Completed 2026-11-30; preliminary gate rejected; MLP NOT RUN | [Frozen episode protocol](docs/M5_EPISODE_PROTOCOL.md) | [Implementation/test result](reports/IMPLEMENTATION_RESEARCH_20261130.md); 723 scored decisions; February unavailable (no calibration TIMEOUT); learned scores worse than frequency and selected net R negative |
 
-Each feature/model/calibration/threshold variation counts as a trial. The new M5 trial compares three learned variants and a frequency baseline on previously studied development data. Its temperature grid is fitted on a reserved calibration window. No final holdout is designated by this registry.
+Each feature/model/calibration/threshold variation counts as a trial. M5-COND-001
+compares three learned variants and a frequency reference. M5-EPISODE-001
+registers pattern/direction frequency and M5 logistic, a global frequency
+reference, and one conditional M5+HTF MLP that was not run after gate failure.
+Raw and calibrated comparisons and the fixed temperature grid remain visible.
+All use previously studied development data; no final holdout is designated.
+
+M5-EPISODE-001 was registered in `cca954c`. A feasibility amendment in `8f13c8e`
+reduced the per-class minimum from 20 to 1 before its first schedule or fit,
+using only the already published M5-COND-001 class counts. This does not verify
+calibration with sparse classes; the zero-class February fold remains
+INSUFFICIENT DATA. The broker run used implementation `5980c3b`. No tuning
+followed the negative result. ECB acquisition is not a historical feature trial:
+current-import availability prevents it from entering these training periods.

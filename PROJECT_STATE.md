@@ -1,8 +1,19 @@
-# Project state — 2026-11-26
+# Project state — 2026-11-30
 
 Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No order-sending code or deployed model is active. The full requested profitable/validated MT5 EA is not complete.
 
-## Working implementation
+## Latest implementation and evidence
+
+- Completed [M5-EPISODE-001 and its implementation/test report](reports/IMPLEMENTATION_RESEARCH_20261130.md). The causal schedule reserves full two-hour intervals before labels/context are inspected: 2,231 scheduled decisions, 1,953 label/context matches, 278 retained exclusions.
+- The separate preliminary development gate failed all four criteria. No new neural/PyTorch training ran. The later monthly comparison scored 723 decisions in January/March/April 2026; February's 223 decisions were unavailable for model scoring because calibration had no TIMEOUT examples. Calibrated logistic Brier 0.391809 versus global frequency 0.375716; 26 EV-selected decisions averaged -0.537763 assumed net R. Keep the negative result; all dates remain development.
+- Extended CSV iteration, bounded-memory profiling and chunked hashing; verified 134,431 original broker rows and unchanged hashes. M5 scan peak was 60,460 Python-tracked bytes, not total process/training memory. Feature/label construction and fitting still use RAM; no distributed or billion-row result is claimed.
+- Acquired actual ECB XML through certificate-verifying Windows HTTPS after Python socket/certificate failures. Imported 7,146 daily USD/EUR reference observations, 1999-01-04–2026-11-27. Availability starts at actual import 2026-11-30T03:02:22.091085Z. No ECB values entered historical training. The local-import manifest records missing HTTP headers/resolved URL rather than inventing provenance.
+- [Primary-source review](research/literature/FOUNDATIONS.md#web-review--2026-11-30) covers scikit-learn, ECB, Guo et al., Grinsztajn et al., versioned PyTorch documentation and MQL5. Documentation/abstracts are not FX performance evidence; the blocked SSRN page was excluded.
+- Final full suite: **100 tests passed in 7.117 seconds**. Saved-result verification independently reconciled pooled arithmetic/counts and checked code/protocol/input hashes plus ECB as-of boundaries. See [the verifier](scripts/verify_episode_report.py). Editor diagnostics on the changed production modules found no errors.
+- Inherited history through `c04d4fe` was snapshotted before editing in ignored `runtime/snapshots/inherited_20261130.bundle`. Protocol commits `cca954c` and `8f13c8e` precede execution; implementation commit `5980c3b` precedes the broker run. No publication, deployment or account operation occurred.
+- Latest local JSON: `reports/generated/EURUSD_m5_episode_20261130.json`, SHA-256 `d0c86e829c7b273cb8a4e9da091276abbaa4f8ccfbc1f5a52de123a19bc7711c`. Reproduce with a **new** output path using `.venv/Scripts/python.exe -m ict_statistical_edge.opportunity_experiment --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/<new-name>.json` and `PYTHONPATH=src`.
+
+## Inherited working implementation through 2026-11-26
 
 - Existing source was preserved in local Git baseline commit `523e32f`. Keep the established `src/ict_statistical_edge` layout; see [ADR-0002](docs/ADR-0002.md).
 - Five unchanged Exness-MT5Trial6 EURUSD broker CSVs cover 2025-08-01–2026-10-30, stored locally under `datasets/` and ignored by Git. They do not provide M1, bid/ask ticks, verified account costs or a fresh untouched holdout. Source metadata hashes were verified in the new run.
@@ -18,14 +29,14 @@ Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No o
 - Local full result: `reports/generated/EURUSD_m5_conditional_20261126.json`, SHA-256 `bf3e154285b46f92f2d336e090b8a9b9bc8c018ab8e7dd71ec28daa29448de66`. It retains protocol/source/code hashes, settings, all folds, exclusions and descriptive uncertainty.
 - Python: `E:/Project/ict_statistical_edge_ea/.venv/Scripts/python.exe`, version 3.12.8; NumPy 2.5.5. Set `PYTHONPATH=src`.
 - Test command: `.venv/Scripts/python.exe -m unittest discover -s tests -v`.
-- Final verification: all 82 tests passed in 9.578 seconds; editor diagnostics found no errors. Saved experiment code/protocol hashes and pooled probability/reliability counts match the current implementation.
+- Prior-session verification at `c04d4fe`: all 82 tests passed in 9.578 seconds; editor diagnostics found no errors. Saved M5-COND-001 hashes matched that implementation. Historical reports retain those hashes; do not claim their code hashes match subsequent source changes.
 - Experiment command: `.venv/Scripts/python.exe -m ict_statistical_edge.conditional_experiment --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/<new-name>.json`. Existing report paths are refused.
 
 ## Next evidence gate
 
 1. Obtain verified broker cash commission/slippage assumptions, bid/ask tick history and a documented trading calendar; quantify OHLC label ambiguity and missing-path selection.
-2. Define one new testable hypothesis and a nonoverlapping/executable opportunity policy before training. All historical periods are development data; preserve the trial universe and avoid final-period reuse.
-3. Require stronger matched-baseline forecasts and robust net expectancy before a multi-encoder network, return/risk heads, broader benchmarks or model export. The fixed M5-COND-001 candidate failed that progression criterion.
+2. The registered nonoverlapping opportunity hypothesis has now been tested and rejected for progression. Do not tune its evaluated months. Any new hypothesis/model/feature/policy needs separate registration; a genuinely prospective period and source-vintage contract still need to be established before collection/evaluation.
+3. Require stronger matched-baseline forecasts and robust net expectancy before a multi-encoder network, return/risk heads, broader benchmarks or model export. Both M5-COND-001 and the M5-EPISODE-001 preliminary gate failed progression. Sparse calibration classes and missing paths remain material limits.
 4. A frozen candidate still needs an untouched final period, multiple-testing control, portfolio/execution backtests, cost/regime stress, validated uncertainty, ONNX runtime compatibility, Python/MQL5 golden tests and demo forward validation.
 5. Only after those gates should BUY/SELL chart history, model registry promotion/rollback and automated demo execution be implemented. LIVE AUTO TRADING remains disabled.
 

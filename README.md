@@ -56,3 +56,36 @@ $env:PYTHONPATH = 'src'
 The [protocol](docs/M5_CONDITIONAL_PROTOCOL.md) fixes data, parameters, calibration and diagnostics. The [research risk engine](docs/RISK_ENGINE.md) separately enforces risk budgets and restart-persistent halts; its execution permission is always false. No model inference or risk result authorizes sending an order.
 
 The simulator now checks full planned horizon continuity before prices and purges full horizons at screen boundaries. Earlier screen reports retain historical results from their prior eligibility semantics. Summaries now expose unconditional `p_win`, `p_loss`, `p_timeout`; retained `p_tp_before_sl` aliases are explicitly conditional on reaching a barrier and exclude timeouts. See [the audit explanation](reports/M5_CONDITIONAL_20261126.md).
+
+## Causal opportunity research and multi-source data
+
+The [2026-11-30 implementation and test report](reports/IMPLEMENTATION_RESEARCH_20261130.md)
+adds a schedule that reserves one complete two-hour opportunity before labeling.
+Missing labels/context never free its reservation or substitute another signal.
+The [registered protocol](docs/M5_EPISODE_PROTOCOL.md) compares matched frequency,
+pattern/direction frequency and M5 logistic forecasts. An earlier development
+gate must pass before the existing MLP can run. That gate failed: no new neural
+training occurred. Of four monthly windows, February lacks a calibration class;
+723 decisions in the other three windows were scored, with no validated edge.
+
+The core [CSV reader](src/ict_statistical_edge/data.py) supports lazy iteration,
+bounded-memory profiling and chunked SHA-256. Training/examples still use RAM.
+The [ECB snapshot importer](src/ict_statistical_edge/reference_data.py) preserves
+raw XML, hashes, UTC availability and source limitations. Current-vintage ECB
+reference rates cannot enter this historical training run. No broker connection
+is needed for these commands:
+
+```powershell
+$env:PYTHONPATH = 'src'
+.venv/Scripts/python.exe -m ict_statistical_edge.opportunity_experiment --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/EURUSD_m5_episode_new.json
+.venv/Scripts/python.exe -m ict_statistical_edge.reference_data --output-dir datasets/reference/ECB_new
+.venv/Scripts/python.exe scripts/verify_episode_report.py --report reports/generated/EURUSD_m5_episode_20261130.json --reference-snapshot datasets/reference/ECB_20261130_import
+```
+
+All output paths must be new. If an official XML has already been downloaded
+with a certificate-verifying HTTPS client, use `--raw-file <existing.xml>` with
+a new snapshot directory. Import availability starts now, and the manifest does
+not claim observed HTTP headers or authenticated origin for a local file. Do
+not disable TLS verification or infer historical availability from file dates.
+See [the primary-source review](research/literature/FOUNDATIONS.md#web-review--2026-11-30)
+for the applied methods and their limits.

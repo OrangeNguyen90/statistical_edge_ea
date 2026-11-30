@@ -28,3 +28,30 @@ The inherited research protocol cites Sullivan, Timmermann and White, [Data-Snoo
 [Official MQL5 OnnxRun documentation](https://www.mql5.com/en/docs/onnx/onnxrun) was retrieved on 2026-11-26. It requires an ONNX session handle, runtime flags, matching inputs/outputs and error handling; the example sets input/output shapes and converts to float tensors. A successful run must be checked and a failed run must return NO TRADE. Model compatibility cannot be inferred from a Python-only forward pass.
 
 The local MetaEditor compiled the inherited closed-bar exporter with zero errors/warnings on 2026-11-26. That is a compiler check only. No trained ONNX model, ONNX runtime parity, Python/MQL5 golden inference, real-tick test, demo forward test or executable trading EA was produced. Those gates remain closed after the negative baseline experiment.
+
+## Web review — 2026-11-30
+
+The primary pages below were retrieved in this session. They support engineering
+choices for [M5-EPISODE-001](../../docs/M5_EPISODE_PROTOCOL.md), not profitability.
+The report distinguishes documentation, paper abstracts and actual acquired data.
+
+| Primary source and reviewed scope | Applied decision | Limit of the evidence |
+| --- | --- | --- |
+| [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html), data leakage and preprocessing sections | Fit scalers, class frequencies, returns and model weights on training only; fit temperature on a separate chronological segment | The implementation is NumPy, not a claimed scikit-learn execution or numerical parity test |
+| [TimeSeriesSplit](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html), time ordering, equally spaced samples and `gap` | Use explicit UTC windows and purge complete time horizons for irregular pattern events | Row-count `gap` is not a substitute for actual label-time purging; events are not equally spaced |
+| [scaling strategies](https://scikit-learn.org/stable/computing/scaling_strategies.html), out-of-core discussion | Separate streaming instances, feature extraction and incremental learning; implement bounded-memory ingestion/hash/profile now | Label building, normalization arrays and full-batch training remain in RAM; this is not an out-of-core training implementation |
+| [ECB reference-rate policy](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), publication and usage description; [actual historical XML endpoint](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml) downloaded through Windows HTTPS | Keep information-only rates separate from broker prices; attach conservative completed retrieval/import availability to every record | Approximate 16:00 CET publication does not prove a vintage or revision history. Today's download cannot supply historical as-of features |
+| [Guo et al., ICML 2017](https://proceedings.mlr.press/v70/guo17a.html), paper landing page and abstract re-read | Retain separate temperature calibration and raw/calibrated scores | Image/document findings do not establish financial reliability, especially with only 0–2 TIMEOUT calibration examples per fold |
+| [Grinsztajn, Oyallon and Varoquaux (2022)](https://arxiv.org/abs/2207.08815), paper landing page and abstract | Require matched simple references before larger neural architectures; a tree baseline would need a separately registered trial | Their heterogeneous tabular benchmark is not an FX experiment and does not establish a profitable tree model here |
+| [PyTorch 2.15 reproducibility notes](https://docs.pytorch.org/docs/2.15/notes/randomness.html), reproducibility/seed discussion | Retain environment, seeds and code/input hashes; plan device/runtime-specific evidence before any future PyTorch migration | Stable URL first returned a redirect; the versioned page was then read. Fixed seeds do not guarantee identical results across releases or CPU/GPU. PyTorch was neither installed nor trained |
+| [MQL5 copy_rates_range](https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py), UTC and available-history contract | Retain UTC metadata, observed counts/bounds and source hashes rather than assuming a requested span is present | A source hash establishes local identity, not independent broker authenticity or order execution quality |
+
+Acquisition limitations: the web reader could not open the XML content type.
+Python HTTPS then failed certificate-chain validation; certificate verification
+was not disabled. Windows `Invoke-WebRequest` successfully saved the raw XML,
+which the importer validated and normalized. Its manifest honestly records local
+import, `resolved_url: null`, absent HTTP headers and current availability; the
+network command and hashes are in the implementation report. The SSRN page for
+*The Probability of Backtest Overfitting* returned HTTP 403, so it was not treated
+as newly reviewed evidence. Inherited references above retain their original
+review status. No external paper's backtest returns are used as project results.
