@@ -63,8 +63,15 @@ the same train/calibrate/purge rules. Models: global frequency, pattern/directio
 frequency, M5 logistic, and gated existing M5+HTF MLP only if allowed above.
 Keep 80 full-batch epochs, learning rate 0.03, seed 42, existing L2 gradient
 0.001, hidden layers [8,4], temperatures [0.5,0.75,1,1.5,2,3]. Require at least
-20 examples per class in training and calibration; insufficient folds stay
+one example per class in training and calibration; insufficient folds stay
 unavailable. Keep 1/7-day descriptive block intervals (1,000 replicates).
+
+Pre-execution feasibility amendment: the already completed M5-COND-001 has only
+55–64 TIMEOUT examples among 2,040–2,427 overlapping calibration events.
+Two-hour reservations reduce the 14-day population to at most 168 decisions.
+The initial minimum of 20 per class would prevent a meaningful software run.
+The minimum is reduced to one before this trial's first schedule or fit; sparse
+class/calibration counts MUST be disclosed and cannot establish reliability.
 
 Report forecast scores on matched opportunities, train-only scalers and
 temperatures, ambiguity counts, all-event and EV-selected simulated mean R.
