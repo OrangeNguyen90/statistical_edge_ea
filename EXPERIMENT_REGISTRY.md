@@ -2,6 +2,7 @@
 
 | ID | Status | Protocol | Evidence |
 | --- | --- | --- | --- |
+| MTF-RUNTIME-001 | Registered before implementation; engineering only, no predictive fit | [Runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md) | Baseline 128 tests passed; observer/parity implementation pending; auto trading blocked |
 | MASTER-DATA-001 | Completed source qualification; all 2,140 COT window checks stale; no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md), registration commit 8f92a29 | [Audit](reports/MASTER_AUDIT_20261130.md), [implementation/result](reports/MASTER_IMPLEMENTATION_20261130.md); 128 tests passed; new feature performance trials remain unrun |
 | Inherited pattern screens | Historical development; superseded eligibility semantics | [Research protocol](docs/RESEARCH_PROTOCOL.md) | [Original phase gate](reports/PHASE2_TO_7_GATE.md); historical outputs retained, not silently recomputed |
 | M15-BINARY-001 | Completed exploratory trial, no validated edge | [Frozen M15 protocol](docs/ML_EXPERIMENT_PROTOCOL.md) | [2026-11-19 findings](reports/ML_DL_EXPLORATORY_20261119.md) |
