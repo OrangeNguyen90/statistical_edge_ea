@@ -1,5 +1,48 @@
 # Research log
 
+## 2026-12-02 — MTF-RUNTIME-001 observer engineering and verification
+
+- Continued from the registered [closed-bar MTF runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md).
+  Preserved inherited untracked observer work and verified
+  `runtime/snapshots/inherited_mtf_20261201.bundle`; it contains complete
+  history through clean HEAD `e9f72af`. No source export or prior report changed.
+- Reviewed the Python runtime, MQL5 observer/core, golden builder and verifier.
+  Added synthetic-only integrity tests in `tests/test_mtf_golden.py` for vector
+  tampering, code hashes, output schema, missing/duplicate cases and mismatch.
+  These tests do not represent market evidence or an MQL run.
+- Configured existing `.venv/Scripts/python.exe` (Python 3.12.8). Focused
+  command `$env:PYTHONPATH='src'; .venv/Scripts/python.exe -m unittest
+  tests.test_mtf_golden tests.test_signal_runtime -v`: 13 passed. Full command
+  `$env:PYTHONPATH='src'; .venv/Scripts/python.exe -m unittest discover -s
+  tests -v`: 141 passed in 7.970 seconds, exit 0. An initial run without
+  `PYTHONPATH=src` failed imports; this was an invocation setup issue, and the
+  configured command above passed. `git diff --check` passed.
+- Compiled with installed MetaEditor using
+  `& 'C:/Program Files/MetaTrader 5/MetaEditor64.exe' /compile:'E:/Project/ict_statistical_edge_ea/mql5/Experts/ICT_MTF_Observer.mq5' /log:'E:/Project/ict_statistical_edge_ea/runtime/verification/ICT_MTF_Observer_compile_20261202.log'`
+  and
+  `& 'C:/Program Files/MetaTrader 5/MetaEditor64.exe' /compile:'E:/Project/ict_statistical_edge_ea/mql5/Scripts/VerifyMTFObserver.mq5' /log:'E:/Project/ict_statistical_edge_ea/runtime/verification/VerifyMTFObserver_compile_20261202.log'`.
+  Both logs
+  report **0 errors, 0 warnings**. Logs are preserved in ignored
+  `runtime/verification/`.
+- Ran
+  `.venv/Scripts/python.exe -m ict_statistical_edge.mtf_golden build --data-dir
+  datasets/Exness-MT5Trial6/EURUSD --output-dir
+  runtime/verification/mtf_golden_20261202 --symbol EURUSD --samples 256`
+  with `PYTHONPATH=src`. The builder recorded five source CSV hashes and code
+  hashes. It selected 256 evenly spaced decisions, emitted 1,280 frame cases,
+  and marked 1,270 valid in Python. `vectors.csv` SHA-256:
+  `748d92f5932fd12192fe97fb391b0185426fc9300e7faaea095a0912e1b6b1ef`;
+  `expected.json` SHA-256:
+  `bc3dd5a66ac974f50f71a26088353599603656b6f46134ae522d4d5093fb5c43`.
+- Expected values were **not** compared to actual MQL output. The compiled
+  script was not run in an isolated MT5 runtime. No broker backtest, training,
+  prospective observation, demo or live account operation ran. Existing history
+  remains development data; no edge or trading authorization is inferred.
+- Next gate: execute the compiled verifier in a clean isolated MT5 runtime,
+  preserve actual output plus run provenance, then run `mtf_golden verify`.
+  Separately resolve any parity mismatches before considering prospective demo
+  observation. Keep SIGNAL ONLY / NO TRADE pending all existing evidence gates.
+
 ## 2026-11-30 — Master request audit and causal source/context implementation
 
 - Read the complete attached master prompt (SHA-256

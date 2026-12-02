@@ -2,6 +2,35 @@
 
 Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No order-sending code or deployed model is active. The full requested profitable/validated MT5 EA is not complete.
 
+## MTF-RUNTIME-001 engineering implementation (2026-12-02)
+
+- Completed the closed-bar Python observer, MQL5 observer EA and UTC-normalized
+  golden-vector runner under the existing `src/ict_statistical_edge` layout.
+  Signal masks reuse the ten existing detectors. The EA accepts SIGNAL ONLY;
+  auto modes fail initialization and the source contains no order-send path.
+- Verified the inherited MTF snapshot bundle at
+  `runtime/snapshots/inherited_mtf_20261201.bundle` (HEAD `e9f72af`).
+- The installed MetaEditor compiled `ICT_MTF_Observer.mq5` and
+  `VerifyMTFObserver.mq5`: each reported 0 errors and 0 warnings. Compile logs
+  are in ignored `runtime/verification/`.
+- Built 256 evenly spaced observations from the five existing EURUSD broker
+  exports: 1,280 frame cases, 1,270 valid Python expectations. The immutable
+  output is in ignored `runtime/verification/mtf_golden_20261202/`; source CSV
+  hashes and code hashes are recorded in `expected.json`. `vectors.csv` SHA-256:
+  `748d92f5932fd12192fe97fb391b0185426fc9300e7faaea095a0912e1b6b1ef`.
+- Final full suite: 141 tests passed in 7.970 seconds. New synthetic tests cover
+  closed-prefix/runtime guards and parity-file integrity; fixtures are software
+  checks only. `git diff --check` passed.
+- The compiled script was not run in an isolated MT5 terminal. No Python/MQL5
+  golden comparison, Strategy Tester/backtest, training, demo observation or
+  account operation ran. Python expected vectors are not MQL execution evidence.
+  The observer remains engineering-only; **NO VALIDATED EDGE / NO TRADE** and
+  live/demo auto trading remain disabled.
+- Next evidence gate: run the compiled verifier in an isolated MT5 runtime,
+  retain the actual MQL output and execution provenance, and compare it with the
+  immutable vectors. Then separately review UTC offset handling and prospective
+  demo observation. Do not change the research decision based on compilation.
+
 ## Latest implementation and evidence
 
 ### Master-request upgrade (latest, 2026-11-30)
