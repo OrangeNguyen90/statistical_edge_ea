@@ -2,6 +2,7 @@
 
 | ID | Status | Protocol | Evidence |
 | --- | --- | --- | --- |
+| ICT-ENTRY-001 | Registered engineering work; no performance trial | [Entry contract](docs/ICT_ENTRY_PROTOCOL.md) | Source snapshot preserved; implementation/tests pending; SIGNAL ONLY |
 | MTF-RUNTIME-001 | Engineering implementation completed; no predictive fit | [Runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md) | EA and verifier compiled with 0 errors/warnings; 141 tests passed; 256-observation Python vectors built; actual MQL execution/parity pending; auto trading blocked |
 | MASTER-DATA-001 | Completed source qualification; all 2,140 COT window checks stale; no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md), registration commit 8f92a29 | [Audit](reports/MASTER_AUDIT_20261130.md), [implementation/result](reports/MASTER_IMPLEMENTATION_20261130.md); 128 tests passed; new feature performance trials remain unrun |
 | Inherited pattern screens | Historical development; superseded eligibility semantics | [Research protocol](docs/RESEARCH_PROTOCOL.md) | [Original phase gate](reports/PHASE2_TO_7_GATE.md); historical outputs retained, not silently recomputed |
