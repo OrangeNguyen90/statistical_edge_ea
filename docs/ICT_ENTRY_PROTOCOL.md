@@ -69,3 +69,32 @@ empirical registration. Compare frequency/logistic then a single tabular model;
 only supported OOS improvement permits a small MLP or later temporal fusion.
 All already inspected history is development data. Prospective unseen evidence,
 execution/risk parity and demo forward validation remain required before auto.
+
+## Implementation clarification and engineering audit — 2026-12-04
+
+Registered before implementation/execution, continuing registration `6b11c11`.
+This does not introduce a performance trial or change the frozen thresholds.
+At equality the gap midpoint may equal H1 equilibrium (as in the preserved
+source); BOS, swing and sweep/reclaim comparisons remain strict. A trigger
+crossing both prior-day extremes is rejected even if its close reclaims only
+one side. Targets use max(H1 high, prior-day high) for BUY and min(H1 low,
+prior-day low) for SELL, matching the preserved source. Stop/freeze distances
+are checked against the exit-side quote (bid for BUY, ask for SELL).
+
+Closed-bar source digests identify the actual selected windows; input-file
+hashes are recorded separately. Feature availability ends at the M5 close.
+Quotes after the close are execution observations, not backdated ML features.
+The v1 feature packet is structural only: direction, H1 ATR/close, H1 range/ATR,
+gap width/ATR, gap displacement from equilibrium/ATR, gap age in seconds,
+trigger range/ATR, signed trigger body/ATR, prior-day range/ATR, signed sweep
+depth/ATR, H1 gap count and H4 gap count. No learned weights are compatible
+until an independently registered model binds this exact schema and policy.
+
+Run one fixed engineering audit on 256 evenly spaced M5 close timestamps from
+the existing five EURUSD CSVs. Check metadata hashes first; retain every sampled
+timestamp and reason, source-window hashes, code/protocol hashes and UTC bounds.
+No ticks or quotes are synthesized. Report structural pass/rejection counts;
+without an actual quote, executable geometry and probabilities are unavailable.
+No outcome labels, fit, P&L, threshold search or final holdout evaluation is
+part of this audit. Preserve immutable JSON at a new path. Python-only results
+do not establish MQL5 parity; an entry counterpart remains a separate gate.
