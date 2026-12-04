@@ -2,6 +2,7 @@
 
 | ID | Status | Protocol | Evidence |
 | --- | --- | --- | --- |
+| CZ-ENGINE-001 | Registered engineering integration; no performance trial | [Confluence contract](docs/CONFLUENCE_PROTOCOL.md) | Attachment hash frozen; Python/MQL zones, observer chart integration and fixed 128-observation audit planned; SIGNAL ONLY |
 | ICT-ENTRY-001 | Python engineering completed 2026-12-04; no performance trial | [Entry contract](docs/ICT_ENTRY_PROTOCOL.md), original registration 6b11c11, audit clarification ba9cf49 | [Implementation/evidence](reports/ICT_ENTRY_IMPLEMENTATION_20261204.md); 171 tests; 256 broker timestamps, zero complete structural passes; saved replay MATCH; entry MQL port/parity and new model fit pending; SIGNAL ONLY |
 | MTF-RUNTIME-001 | Engineering implementation completed; no predictive fit | [Runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md) | EA and verifier compiled with 0 errors/warnings; 141 tests passed; 256-observation Python vectors built; actual MQL execution/parity pending; auto trading blocked |
 | MASTER-DATA-001 | Completed source qualification; all 2,140 COT window checks stale; no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md), registration commit 8f92a29 | [Audit](reports/MASTER_AUDIT_20261130.md), [implementation/result](reports/MASTER_IMPLEMENTATION_20261130.md); 128 tests passed; new feature performance trials remain unrun |
