@@ -1,5 +1,61 @@
 # Research log
 
+## 2026-12-04 — ICT-ENTRY-001 Python adapter and fixed engineering audit
+
+- Continued the master request through the inherited registered entry contract.
+  Read README, state, source/request audit, protocols, local research foundations
+  and preserved source adapter/structure/FVG files. No new original text
+  attachment was present; requested its path optionally while continuing the
+  registered work. No new external literature review is claimed.
+- Clean baseline `6b11c113278bea7658fcdec0a4d90ed583329b73`; ran
+  `git bundle create runtime/snapshots/inherited_upgrade_20261204.bundle --all`
+  and `git bundle verify runtime/snapshots/inherited_upgrade_20261204.bundle`.
+  Bundle SHA-256 `8ea296bebec03b291a5c6f8758e19a5d36cdb554dedbdc3d39c1932a5d9806fc`.
+  Checked seven source snapshot files against their preserved SHA-256 manifest;
+  all match. No sibling repository, raw export or prior result changed.
+- Configured existing Python 3.12.8 virtualenv; no dependencies installed.
+  With `PYTHONPATH=src`, baseline
+  `.venv/Scripts/python.exe -m unittest discover -s tests -q` passed 141 in
+  11.344s. Existing CLI collision tests intentionally print parser errors and
+  pass; these are not experiment failures.
+- Committed audit/formula clarification as `ba9cf49` before implementation or
+  data execution. Initial Git writes failed with sandbox index-lock permission;
+  approved escalation enabled local commits, without publishing.
+- Implemented closed-prefix entry logic, strict swings/BOS, directional active
+  FVG, D1-at-trigger-open sweep, quote age/tick geometry and immutable evidence.
+  Structural ML features exclude later quotes; candidate binding attaches
+  WIN/LOSS/TIMEOUT, source/model/preprocessor/calibrator identities, complete
+  horizons and separate chronological cutoffs. Execution always remains false.
+- Focused command with `PYTHONPATH=src;tests`:
+  `.venv/Scripts/python.exe -m unittest test_entry test_entry_model test_entry_audit -v`
+  passed 29 in 0.690s before the audit. An earlier 25-test run failed only the
+  SELL-mirrored fixture's high-confirmation assertion; corrected expected index.
+  Full suite then passed 170 in 8.814s. Verified implementation committed as
+  `9f66f2b` before the broker audit.
+- Ran exactly (with `PYTHONPATH=src`)
+  `.venv/Scripts/python.exe -m ict_statistical_edge.entry_audit --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/EURUSD_entry_audit_20261204.json`.
+  256 evenly spaced timestamps; 196 closed-window passes, 35 aligned structures,
+  three BOS/FVG passes, one discount/premium pass, zero complete structure passes.
+  Retained 60 data-window rejections, 158 unaligned, three unconfirmed,
+  32 awaiting BOS, two outside discount/premium, one awaiting prior-day sweep.
+  No post-result tuning. Counts are not an exhaustive scan or performance trial.
+- Added saved-result verifier and tamper tests. Focused
+  `.venv/Scripts/python.exe -m unittest test_entry_audit -v` passed four in 0.693s.
+  Ran `.venv/Scripts/python.exe scripts/verify_entry_audit.py --report reports/generated/EURUSD_entry_audit_20261204.json --data-dir datasets/Exness-MT5Trial6/EURUSD`:
+  MATCH, 256 cases, five unchanged source files, 134,431 rows. Validates saved
+  arithmetic/identities and repeats the same adapter; not independent algorithm
+  or economic validation. Original JSON hash
+  `f93870c16e9c4c580be428221de4cb78eac3a1bceb23812530828c869a0555e8`.
+- Final full `.venv/Scripts/python.exe -m unittest discover -s tests -v`
+  with `PYTHONPATH=src`: **171 passed, 10.306s, exit 0**. Changed Python files
+  have no editor diagnostics. Existing fixture ML/MLP training checks software
+  only. No new market training/inference, broker backtest, MQL5 compilation,
+  Python/MQL entry parity, ONNX, demo observation or account operation ran.
+- Keep SIGNAL ONLY / NO VALIDATED EDGE / NO TRADE. Entry MQL counterpart,
+  session/DST qualification, real bid/ask quotes and cost/label evidence remain
+  open. Separately register a feasibility/collection plan and matched baseline
+  trial before new fitting. See the full [handoff](reports/ICT_ENTRY_IMPLEMENTATION_20261204.md).
+
 ## 2026-12-02 — MTF-RUNTIME-001 observer engineering and verification
 
 - Continued from the registered [closed-bar MTF runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md).

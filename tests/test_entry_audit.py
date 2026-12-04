@@ -1,5 +1,6 @@
 """Temporary artificial CSVs test audit mechanics, never market evidence."""
 import csv
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -8,6 +9,10 @@ import unittest
 from ict_statistical_edge.data import sha256_file
 from ict_statistical_edge.entry_audit import audit
 from test_entry import fixture
+
+spec = importlib.util.spec_from_file_location("verify_entry_audit", Path(__file__).resolve().parents[1]/"scripts/verify_entry_audit.py")
+verifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verifier)
 
 
 class EntryAuditTests(unittest.TestCase):
@@ -64,6 +69,28 @@ class EntryAuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"source"):
                     audit(folder,output)
                 self.assertFalse(output.exists())
+
+    def test_saved_audit_replay_and_tamper_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory)
+            self.sources(folder)
+            output=folder/"report.json"
+            audit(folder,output)
+            self.assertEqual(verifier.verify(output,folder)["status"],"MATCH")
+            original=json.loads(output.read_text(encoding="utf-8"))
+            for mode in ("count","hash","case","execution"):
+                report=json.loads(json.dumps(original))
+                if mode=="count":
+                    report["observations"]+=1
+                elif mode=="hash":
+                    report["code_sha256"]["entry.py"]="a"*64
+                elif mode=="case":
+                    report["cases"][0]["signal_time"]="2024-01-01T00:00:00+00:00"
+                else:
+                    report["cases"][0]["execution_allowed"]=True
+                output.write_text(json.dumps(report),encoding="utf-8")
+                with self.subTest(mode=mode),self.assertRaises(ValueError):
+                    verifier.verify(output,folder)
 
 
 if __name__ == "__main__":

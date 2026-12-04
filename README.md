@@ -2,6 +2,38 @@
 
 This independent project tests closed-bar price patterns on MT5 broker history. It contains **no trading EA or order-sending code**. The current decision is `NO VALIDATED EDGE / NO TRADE`. See [current project state](PROJECT_STATE.md) and [the experiment registry](EXPERIMENT_REGISTRY.md).
 
+## Closed-bar entry adapter and ML contract
+
+The [2026-12-04 implementation report](reports/ICT_ENTRY_IMPLEMENTATION_20261204.md)
+records the completed Python portion of [ICT-ENTRY-001](docs/ICT_ENTRY_PROTOCOL.md).
+The [entry adapter](src/ict_statistical_edge/entry.py) combines confirmed H4/H1
+swings, latest H1 BOS, untouched M15 FVG, prior-day sweep and M5 trigger. It
+exports 12 versioned structural features with availability and window hashes.
+An actual fresh quote is required for research entry/stop/target geometry.
+Every output has `execution_allowed=False`.
+
+The [ML/DL compatibility gate](src/ict_statistical_edge/entry_model.py) binds
+predictions to the exact candidate, schema, policy, model, chronological
+training/calibration boundaries and full planned horizon. UP/DOWN/FLAT weights
+cannot supply WIN/LOSS/TIMEOUT probabilities. No entry model has been trained
+or connected, and this gate does not certify model skill or independent risk.
+
+The fixed audit checked 256 timestamps on the preserved five broker exports:
+196 passed data windows, 35 passed structure alignment, three passed BOS/FVG,
+and zero passed every structural condition. These are sampled engineering
+counts, not a backtest or a claim that no historical opportunities exist.
+All 171 software tests passed; entry MQL parity remains unimplemented/unrun.
+
+```powershell
+$env:PYTHONPATH = 'src'
+# Select a new output path; saved evidence cannot be overwritten.
+& .venv/Scripts/python.exe -m ict_statistical_edge.entry_audit --data-dir datasets/Exness-MT5Trial6/EURUSD --output reports/generated/EURUSD_entry_audit_new.json
+& .venv/Scripts/python.exe scripts/verify_entry_audit.py --report reports/generated/EURUSD_entry_audit_20261204.json --data-dir datasets/Exness-MT5Trial6/EURUSD
+```
+
+No new market training, broker backtest, MQL5 compilation, ONNX export or demo
+forward validation ran in this upgrade. Earlier ML/DL negative results remain.
+
 ## Master upgrade: source qualification and causal context
 
 The [master request audit](reports/MASTER_AUDIT_20261130.md) maps every requested

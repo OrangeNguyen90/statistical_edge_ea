@@ -1,6 +1,41 @@
-# Project state — 2026-11-30
+# Project state — 2026-12-04
 
 Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No order-sending code or deployed model is active. The full requested profitable/validated MT5 EA is not complete.
+
+## ICT-ENTRY-001 Python implementation and engineering audit (2026-12-04)
+
+- Completed the registered Python structural adapter, 12-feature causal packet,
+  candidate/ML contract gate, immutable audit CLI and saved-result replay verifier.
+  See [implementation and evidence](reports/ICT_ENTRY_IMPLEMENTATION_20261204.md).
+  This extends the master-request work through the latest registered entry
+  contract; no newer original text attachment was available in this turn.
+- Clean inherited HEAD `6b11c11` preserved in
+  `runtime/snapshots/inherited_upgrade_20261204.bundle`, SHA-256
+  `8ea296bebec03b291a5c6f8758e19a5d36cdb554dedbdc3d39c1932a5d9806fc`.
+  All seven preserved source-adapter snapshot hashes still match their manifest.
+  Audit clarification `ba9cf49` precedes implementation `9f66f2b` and execution.
+- Audit: 256 fixed timestamps from 2025-08-01T00:05:00Z through
+  2026-10-30T21:00:00Z; all five broker hashes and 134,431 rows verified.
+  196 data-window passes, 35 aligned structures, three BOS/FVG passes, one
+  discount/premium pass, zero complete structural passes. Retained all rejection
+  reasons. No quotes, labels or outcomes synthesized; no parameters retuned.
+- Saved JSON `reports/generated/EURUSD_entry_audit_20261204.json`, SHA-256
+  `f93870c16e9c4c580be428221de4cb78eac3a1bceb23812530828c869a0555e8`.
+  Arithmetic/hash verification and deterministic replay returned MATCH for all
+  256 cases. Replay shares the implementation, not an independent algorithm.
+- Final full unittest: **171 passed in 10.306 seconds, exit 0**; 30 new tests.
+  Editor diagnostics clear on changed Python files. The first focused run had
+  one erroneous SELL fixture assertion (mirroring swaps swing highs/lows),
+  corrected before the successful run; no production rule was relaxed.
+- Existing unit tests exercise small ML/MLP fits on artificial data only.
+  No new market model training/inference, broker backtest, MQL5 compilation,
+  entry Python/MQL golden comparison, ONNX export or demo/live operation ran.
+  The entry adapter is Python-only; the existing MQL observer is unchanged.
+- Next gate: separately register feasibility/collection with real quotes,
+  qualified session/DST and bid/ask cost evidence; freeze candidate labels,
+  chronological splits and matched baselines before any new fit. The sampled
+  zero count does not prove zero opportunities over the full history. Baseline
+  improvement and net-cost evidence must precede additional deep architecture.
 
 ## MTF-RUNTIME-001 engineering implementation (2026-12-02)
 

@@ -2,7 +2,7 @@
 
 | ID | Status | Protocol | Evidence |
 | --- | --- | --- | --- |
-| ICT-ENTRY-001 | Registered engineering work; no performance trial | [Entry contract](docs/ICT_ENTRY_PROTOCOL.md) | Source snapshot preserved; implementation/tests pending; SIGNAL ONLY |
+| ICT-ENTRY-001 | Python engineering completed 2026-12-04; no performance trial | [Entry contract](docs/ICT_ENTRY_PROTOCOL.md), original registration 6b11c11, audit clarification ba9cf49 | [Implementation/evidence](reports/ICT_ENTRY_IMPLEMENTATION_20261204.md); 171 tests; 256 broker timestamps, zero complete structural passes; saved replay MATCH; entry MQL port/parity and new model fit pending; SIGNAL ONLY |
 | MTF-RUNTIME-001 | Engineering implementation completed; no predictive fit | [Runtime protocol](docs/MTF_RUNTIME_PROTOCOL.md) | EA and verifier compiled with 0 errors/warnings; 141 tests passed; 256-observation Python vectors built; actual MQL execution/parity pending; auto trading blocked |
 | MASTER-DATA-001 | Completed source qualification; all 2,140 COT window checks stale; no predictive fit | [Frozen protocol](docs/MASTER_UPGRADE_PROTOCOL.md), registration commit 8f92a29 | [Audit](reports/MASTER_AUDIT_20261130.md), [implementation/result](reports/MASTER_IMPLEMENTATION_20261130.md); 128 tests passed; new feature performance trials remain unrun |
 | Inherited pattern screens | Historical development; superseded eligibility semantics | [Research protocol](docs/RESEARCH_PROTOCOL.md) | [Original phase gate](reports/PHASE2_TO_7_GATE.md); historical outputs retained, not silently recomputed |
@@ -16,6 +16,13 @@ registers pattern/direction frequency and M5 logistic, a global frequency
 reference, and one conditional M5+HTF MLP that was not run after gate failure.
 Raw and calibrated comparisons and the fixed temperature grid remain visible.
 All use previously studied development data; no final holdout is designated.
+
+ICT-ENTRY-001 ran implementation `9f66f2b` on a fixed 256-point engineering
+sample. It did not label outcomes, synthesize quotes, fit models or change
+parameters after observing counts. All five CSV hashes match original metadata.
+The Python compatibility gate checks declared model/probability identity only;
+it is neither a trained model nor empirical validation. Source-derived weights
+remain incompatible. The entry MQL counterpart and actual parity are pending.
 
 MASTER-DATA-001 only qualifies sources and software. It does not register or
 execute a predictive COT/seasonality/IPDA/ranking trial. Monthly context/DST
