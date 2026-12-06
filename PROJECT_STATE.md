@@ -2,6 +2,30 @@
 
 Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No order-sending code or deployed model is active. The full requested profitable/validated MT5 EA is not complete.
 
+## CZ-ENGINE-001 resumed implementation checkpoint — 2026-12-04
+
+- Resumed from the paused state. Preserved the working-tree implementation
+  before edits in ignored `runtime/snapshots/confluence_resume_20261204/`;
+  the tracked diff patch SHA-256 is recorded in the snapshot directory.
+- Corrected two test expectations to match the registered contract: overlap
+  coefficient is intersection/minimum interval width (1/3 for the fixture),
+  and M5→M15→H1 is a valid distinct ascending custom mapping.
+- Focused command `.venv/Scripts/python.exe -m unittest discover -s tests -p
+  test_confluence.py -v`: **9 passed**. Full command
+  `.venv/Scripts/python.exe -m unittest discover -s tests -v`: **180 passed**.
+- MetaEditor compiled the integrated `ICT_MTF_Observer.mq5` with **0 errors,
+  0 warnings**. Log: ignored
+  `runtime/verification/ICT_MTF_Observer_confluence_20261204.log`.
+- The fixed 128-observation broker-data audit and immutable MQL golden inputs
+  were not built. MQL execution and Python/MQL parity remain unrun. Observer
+  chart behavior has not been visually inspected in MT5. Therefore this is
+  partial software verification, not a complete engineering acceptance.
+- No labels, fits, backtests, fills, or performance claims were produced.
+  Decision remains **NO VALIDATED EDGE / NO TRADE**, SIGNAL ONLY. Next gate:
+  implement the registered audit/golden build, preserve its immutable outputs,
+  execute the MQL verifier in an isolated MT5 runtime, and compare actual MQL
+  outputs to Python expectations.
+
 ## ICT-ENTRY-001 Python implementation and engineering audit (2026-12-04)
 
 - Completed the registered Python structural adapter, 12-feature causal packet,

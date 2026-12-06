@@ -1,5 +1,42 @@
 # Research log
 
+## 2026-12-04 — CZ-ENGINE-001 resumed software verification
+
+- Resumed from the recorded pause without altering broker exports or prior
+  reports. Snapshotted the pre-edit tracked diff and four new confluence files
+  under ignored `runtime/snapshots/confluence_resume_20261204/`.
+- The focused `test_confluence.py` run exposed two remaining fixture
+  expectation errors. Updated the overlap coefficient expectation to 1/3 and
+  changed the invalid custom mapping case; the protocol permits the tested
+  ascending M5/M15/H1 mapping. Focused suite passed 9 tests.
+- Full `.venv/Scripts/python.exe -m unittest discover -s tests -v` passed 180
+  tests. Existing fixture model fits are software checks only.
+- MetaEditor compiled `mql5/Experts/ICT_MTF_Observer.mq5` with 0 errors and 0
+  warnings; output is in ignored
+  `runtime/verification/ICT_MTF_Observer_confluence_20261204.log`.
+- Did not build the fixed 64 M5 + 64 M15 broker-data audit or MQL golden input,
+  visually inspect chart objects, run the MQL verifier, or perform parity.
+  No model training, outcome labeling, backtest, or account operation ran.
+  The confluence implementation remains partially verified and research-only.
+
+## 2026-12-04 — CZ-ENGINE-001 paused checkpoint
+
+- User requested stopping and saving the current point for later continuation.
+  Protocol registration remains `c944615`; inherited bundle and attachment
+  hashes are recorded in `docs/CONFLUENCE_PROTOCOL.md`.
+- On resume, found partially implemented Python zone calculations/tests and
+  MQL5 zone/display/observer changes in the workspace. Preserved all current
+  files. Added synthetic tests for geometry, lifecycle, mappings, score
+  availability and unclosed-suffix invariance. The first focused run had three
+  assertion failures (test expectations); two expectations were edited after
+  that run, but tests were not rerun.
+- No fixed broker-data audit, full suite, compile, MQL execution or parity run
+  was performed in this continuation. No labels, fills, training, backtest or
+  market-performance conclusion was generated. Working-tree changes remain
+  uncommitted. Next action: inspect full diffs, validate tests and EA integration,
+  then complete the registered 128-observation engineering audit and compile.
+  See [checkpoint](PROJECT_STATE.md#cz-engine-001-checkpoint--paused-2026-12-04).
+
 ## 2026-12-04 — ICT-ENTRY-001 Python adapter and fixed engineering audit
 
 - Continued the master request through the inherited registered entry contract.
