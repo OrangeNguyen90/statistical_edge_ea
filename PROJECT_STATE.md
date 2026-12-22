@@ -186,3 +186,5 @@ Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No o
 Do not claim training/backtest/parity/forward work that is not explicitly recorded. Do not treat unit fixtures or the successful exporter compilation as a trading result.
 
 2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.
+
+2026-12-22 TESTER-001 [commands and limits](docs/TESTER_001.md): isolated tester code only, final EA/script 0 errors 0 warnings; 2 focused / 195 total Python passed. No market run. Next isolated MQL runtime and verified broker costs. NO TRADE.

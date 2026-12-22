@@ -259,3 +259,5 @@
 - Decision: reject progression of this fixed trial; retain `NO VALIDATED EDGE / NO TRADE`. Do not keep tuning these evaluation results. Next research requires a separately registered hypothesis and stronger execution/data evidence.
 
 2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.
+
+2026-12-22 TESTER-001 [commands and limits](docs/TESTER_001.md): isolated tester code only, final EA/script 0 errors 0 warnings; 2 focused / 195 total Python passed. No market run. Next isolated MQL runtime and verified broker costs. NO TRADE.
