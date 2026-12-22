@@ -2,6 +2,7 @@
 #define CONFLUENCE_ZONE_DISPLAY
 #include "ConfluenceZoneCore.mqh"
 #include "UnifiedSignalCore.mqh"
+#include "EdgeStop.mqh"
 
 // Chart and append-only observation journal. No trade/risk/account operations.
 int cz_journal=INVALID_HANDLE,cz_object_count=0,cz_object_limit=2000;
@@ -125,6 +126,7 @@ bool CZRecordOverlap(datetime signal,CZZone &z[],int &members[],double atr,int d
 string CZObserve(datetime signal,int offset)
 {
    if(cz_failed || cz_journal==INVALID_HANDLE) return "CZ BLOCKED: journal/chart failure; restart and review required";
+   MqlRates recent[3];
    CZZone all[];CZFrame f[3];string reason="";MqlRates trigger;ZeroMemory(trigger);
    ResetLastError();
    for(int k=0;k<3;k++)
@@ -141,7 +143,11 @@ string CZObserve(datetime signal,int offset)
          if(GetLastError()!=0) cz_failed=true;
          return "CZ BLOCKED: "+EnumToString(cz_frames[k])+":"+reason+" | old drawings are historical only";
       }
-      if(k==0) trigger=rates[ArraySize(rates)-1];
+      if(k==0)
+      {
+         for(int b=0;b<3;b++) recent[b]=rates[ArraySize(rates)-3+b];
+         trigger=recent[2];
+      }
       for(int j=0;j<ArraySize(zones);j++) CZAppend(all,zones[j]);
    }
    bool aligned=f[1].direction!=0 && f[1].direction==f[2].direction;
@@ -201,7 +207,13 @@ string CZObserve(datetime signal,int offset)
    }
    ChartRedraw();
    string state=aligned && direct>0?"WAIT: entry/cost/model evidence missing":"NO TRADE: context conflict or no aligned intersection";
+   long stops=0;
+   double tick=0,ref=0;
+   if(unified.direction!=0 && SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL,stops) &&
+      SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE,tick))
+      ref=EdgeReference(recent,signal,PeriodSeconds(cz_frames[0]),unified.direction,f[0].atr,tick,_Point,stops);
    return "\nResearch signal: "+unified.state+" | Decision: NO TRADE\n"+unified.reason+
+      "\n3-bar invalidation proxy (not SL): "+(ref>0?DoubleToString(ref,_Digits):"N/A")+
       "\nReference zone: "+(unified.lower>0?DoubleToString(unified.lower,_Digits)+" .. "+DoubleToString(unified.upper,_Digits):"N/A")+
       " | target proxy: "+(unified.target_reference>0?DoubleToString(unified.target_reference,_Digits):"N/A")+
       "\nEntry / SL / TP / net RR: N/A (quote/cost/risk plan not qualified)"+

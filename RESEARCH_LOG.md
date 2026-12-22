@@ -257,3 +257,5 @@
 - Compiled the inherited MQL5 exporter using local MetaEditor without running it: build log reports zero errors/warnings and local EX5 exists. No EA, ONNX parity, real-tick test, final holdout evaluation or demo forward test ran.
 - Final complete suite: 82 tests passed in 9.578 seconds. Editor diagnostics found no errors. Current experiment code/protocol hashes match the saved run; pooled populations, reliability counts and probability sums passed consistency checks. Git diff whitespace check passed.
 - Decision: reject progression of this fixed trial; retain `NO VALIDATED EDGE / NO TRADE`. Do not keep tuning these evaluation results. Next research requires a separately registered hypothesis and stronger execution/data evidence.
+
+2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.

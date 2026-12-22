@@ -42,3 +42,8 @@ calibration with sparse classes; the zero-class February fold remains
 INSUFFICIENT DATA. The broker run used implementation `5980c3b`. No tuning
 followed the negative result. ECB acquisition is not a historical feature trial:
 current-import availability prevents it from entering these training periods.
+
+## ENGINE-REF-001 | 2026-12-22 | registered before implementation
+Unchanged Unified WATCH/FILTERED; descriptive invalidation only, last 3 contiguous closed base bars, max(1 tick, 0.20 ATR), broker stop floor, short spread proxy. No model, selection, historical scoring or orders. Artificial checks only.
+
+2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.

@@ -1,5 +1,6 @@
 #property strict
 #include "../../mql5/Include/UnifiedSignalCore.mqh"
+#include "../../mql5/Include/EdgeStop.mqh"
 
 // ARTIFICIAL UNIT FIXTURES ONLY. No market observations or performance evidence.
 int checks=0,failures=0;
@@ -26,6 +27,20 @@ void Fixture(int d,CZFrame &tiers[],CZZone &zones[],MqlRates &bar,datetime now)
 }
 void OnStart()
 {
+   MqlRates r[3];
+   ZeroMemory(r);
+   for(int i=0;i<3;i++)
+   {
+      r[i].time=300*(i+1);r[i].open=100;r[i].close=100;
+      r[i].low=98;r[i].high=102;r[i].spread=2;
+   }
+   Check(EdgeReference(r,1200,300,1,5,1,1,0)==97,"long proxy");
+   Check(EdgeReference(r,1200,300,-1,5,1,1,0)==105,"short proxy");
+   Check(EdgeReference(r,1200,300,1,5,1,1,6)==94,"broker floor");
+   r[2].spread=0;
+   Check(EdgeReference(r,1200,300,-1,5,1,1,0)==0,"unknown ask");
+   r[1].time++;
+   Check(EdgeReference(r,1200,300,1,5,1,1,0)==0,"gap");
    string output="unified_artificial_unit_tests.csv";
    if(FileIsExist(output)) { Print("Existing unit output refused");return; }
    datetime now=D'2026.01.04 00:00:00';

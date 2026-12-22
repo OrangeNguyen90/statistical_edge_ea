@@ -184,3 +184,5 @@ Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No o
 5. Only after those gates should BUY/SELL chart history, model registry promotion/rollback and automated demo execution be implemented. LIVE AUTO TRADING remains disabled.
 
 Do not claim training/backtest/parity/forward work that is not explicitly recorded. Do not treat unit fixtures or the successful exporter compilation as a trading result.
+
+2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.
