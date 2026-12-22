@@ -52,3 +52,6 @@ Unchanged Unified WATCH/FILTERED; descriptive invalidation only, last 3 contiguo
 M5/H1/D1 filtered transitions only, 3-bar ENGINE-REF-001 stop, free D1 target, net planned reward >= risk, 12 M5 intervals exit, first tick within 60s. One position, 0.25% equity max planned loss, 1% UTC daily / 3% peak equity circuit breakers. Explicit cost and spread inputs. Tester only; no tuning or performance claims.
 
 2026-12-22 TESTER-001 [commands and limits](docs/TESTER_001.md): isolated tester code only, final EA/script 0 errors 0 warnings; 2 focused / 195 total Python passed. No market run. Next isolated MQL runtime and verified broker costs. NO TRADE.
+
+## ACCOUNT-001 | 2026-12-22 | pre-implementation
+Explicit user request: opt-in demo and real execution adapter, not account activation. Reuse TESTER-001 signal, risk and exit rules unchanged. Add account binding, persistent circuit breakers, fresh transition after startup and reconciliation. Engineering checks only; no market trial, model, optimization or performance claim. Baseline 5773169309a15ff104cd885734553a3fa18ab88b.
