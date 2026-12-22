@@ -1,9 +1,11 @@
 #ifndef CONFLUENCE_ZONE_DISPLAY
 #define CONFLUENCE_ZONE_DISPLAY
 #include "ConfluenceZoneCore.mqh"
+#include "UnifiedSignalCore.mqh"
 
 // Chart and append-only observation journal. No trade/risk/account operations.
 int cz_journal=INVALID_HANDLE,cz_object_count=0,cz_object_limit=2000;
+int unified_journal=INVALID_HANDLE;
 bool cz_failed=false;
 string cz_prefix="";
 ENUM_TIMEFRAMES cz_frames[3];
@@ -31,10 +33,21 @@ bool CZInitialize(ENUM_TIMEFRAMES base,bool auto_map,ENUM_TIMEFRAMES middle,ENUM
    FileFlush(cz_journal);
    if(n==0 || GetLastError()!=0) { FileClose(cz_journal);cz_journal=INVALID_HANDLE;return false; }
    Print("Confluence journal: MQL5/Files/",name," | ",CZ_CONTRACT," | SIGNAL ONLY");
+   string signal_name="ICT_unified_"+suffix+".csv";
+   if(FileIsExist(signal_name)) { CZClose();return false; }
+   unified_journal=FileOpen(signal_name,FILE_WRITE|FILE_CSV|FILE_ANSI,',');
+   if(unified_journal==INVALID_HANDLE) { CZClose();return false; }
+   ResetLastError();
+   n=FileWrite(unified_journal,"contract","symbol","signal_utc_epoch","state","reason","direction",
+      "zone_id","lower","upper","target_reference","decision","probability","execution_allowed");
+   FileFlush(unified_journal);
+   if(n==0 || GetLastError()!=0) { CZClose();return false; }
+   Print("Unified signal journal: MQL5/Files/",signal_name);
    return true;
 }
 void CZClose()
 {
+   if(unified_journal!=INVALID_HANDLE) { FileFlush(unified_journal);FileClose(unified_journal);unified_journal=INVALID_HANDLE; }
    if(cz_journal!=INVALID_HANDLE) { FileFlush(cz_journal);FileClose(cz_journal);cz_journal=INVALID_HANDLE; }
    // Historical objects are retained on detach, never removed based on later outcomes.
 }
@@ -112,7 +125,7 @@ bool CZRecordOverlap(datetime signal,CZZone &z[],int &members[],double atr,int d
 string CZObserve(datetime signal,int offset)
 {
    if(cz_failed || cz_journal==INVALID_HANDLE) return "CZ BLOCKED: journal/chart failure; restart and review required";
-   CZZone all[];CZFrame f[3];string reason="";
+   CZZone all[];CZFrame f[3];string reason="";MqlRates trigger;ZeroMemory(trigger);
    ResetLastError();
    for(int k=0;k<3;k++)
    {
@@ -128,6 +141,7 @@ string CZObserve(datetime signal,int offset)
          if(GetLastError()!=0) cz_failed=true;
          return "CZ BLOCKED: "+EnumToString(cz_frames[k])+":"+reason+" | old drawings are historical only";
       }
+      if(k==0) trigger=rates[ArraySize(rates)-1];
       for(int j=0;j<ArraySize(zones);j++) CZAppend(all,zones[j]);
    }
    bool aligned=f[1].direction!=0 && f[1].direction==f[2].direction;
@@ -163,9 +177,35 @@ string CZObserve(datetime signal,int offset)
    ResetLastError(); FileFlush(cz_journal);
    if(GetLastError()!=0) cz_failed=true;
    if(cz_failed) return "CZ BLOCKED: journal/chart operation failed";
+   UnifiedSignal unified;
+   if(!UnifiedSelect(f,all,trigger,PeriodSeconds(cz_frames[0]),signal,unified))
+      return "SIGNAL BLOCKED: invalid signal inputs";
+   ResetLastError();
+   uint signal_written=FileWrite(unified_journal,UNIFIED_CONTRACT,_Symbol,(long)signal,unified.state,unified.reason,
+      unified.direction,unified.zone_id,unified.lower>0?DoubleToString(unified.lower,16):"N/A",
+      unified.upper>0?DoubleToString(unified.upper,16):"N/A",
+      unified.target_reference>0?DoubleToString(unified.target_reference,16):"N/A","NO TRADE","N/A",0);
+   FileFlush(unified_journal);
+   if(signal_written==0 || GetLastError()!=0) { cz_failed=true;return "SIGNAL BLOCKED: journal failure"; }
+   if(unified.direction!=0 && cz_object_count<cz_object_limit)
+   {
+      string label=CZObjectName("signal/"+IntegerToString((long)signal));
+      datetime observed=signal+offset*60;
+      if(!ObjectCreate(0,label,OBJ_TEXT,0,observed,trigger.close) ||
+         !ObjectSetString(0,label,OBJPROP_TEXT,unified.state+" (research)") ||
+         !ObjectSetString(0,label,OBJPROP_TOOLTIP,unified.reason+" | NO TRADE | probability=N/A") ||
+         !ObjectSetInteger(0,label,OBJPROP_COLOR,unified.direction==1?clrLimeGreen:clrTomato) ||
+         !ObjectSetInteger(0,label,OBJPROP_FONTSIZE,8))
+      { cz_failed=true;return "SIGNAL BLOCKED: chart failure"; }
+      cz_object_count++;
+   }
    ChartRedraw();
    string state=aligned && direct>0?"WAIT: entry/cost/model evidence missing":"NO TRADE: context conflict or no aligned intersection";
-   return "\nCZ "+CZ_CONTRACT+" | "+state+"\n"+
+   return "\nResearch signal: "+unified.state+" | Decision: NO TRADE\n"+unified.reason+
+      "\nReference zone: "+(unified.lower>0?DoubleToString(unified.lower,_Digits)+" .. "+DoubleToString(unified.upper,_Digits):"N/A")+
+      " | target proxy: "+(unified.target_reference>0?DoubleToString(unified.target_reference,_Digits):"N/A")+
+      "\nEntry / SL / TP / net RR: N/A (quote/cost/risk plan not qualified)"+
+      "\nCZ "+CZ_CONTRACT+" | "+state+"\n"+
       EnumToString(cz_frames[2])+" bias="+IntegerToString(f[2].direction)+" | "+EnumToString(cz_frames[1])+" context="+IntegerToString(f[1].direction)+
       " | LTF="+IntegerToString(f[0].direction)+"\nActive zones="+IntegerToString(active_count)+" aligned intersections="+IntegerToString(direct)+
       " proximity="+IntegerToString(near)+"\n"+first+

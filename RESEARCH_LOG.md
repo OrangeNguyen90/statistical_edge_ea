@@ -1,5 +1,49 @@
 # Research log
 
+## 2026-12-07 — CZ-ML-ABLATION-001 preregistration (not run)
+
+- Reviewed existing logistic/NumPy MLP evaluation and evidence gates. Retained
+  prior negative development results: M5-COND-001 learned models underperformed
+  frequency and selected net R was negative; M5-EPISODE-001 failed its frozen
+  MLP progression gate, so its MLP was NOT RUN.
+- Registered a staged point-in-time CZ feature ablation family in
+  `docs/ML_DL_RESEARCH_ROADMAP_20261207.md` before any model execution. Compare
+  no-trade/frequency, existing logistic, entry-only/CZ-only/combined logistic;
+  consider a simple tree separately and MLP only after the fixed gate. Temporal
+  DL remains deferred pending data, independent episodes and simple-baseline
+  evidence. No model, label, calibration, threshold, P&L or backtest was run.
+- Data gates remain unmet: qualified bid/ask and cash-cost histories, verified
+  session/DST availability, and a fresh untouched future evaluation period.
+  Existing history remains development; the confluence audit is not a label set.
+- Next: resolve SIGNAL-UNIFY-001 parity and, if still useful, build causal
+  feature-packet software tests/export with hashes. Reassess quote/cost
+  availability before proposing any empirical fit. Decision: NO VALIDATED EDGE /
+  NO TRADE; SIGNAL ONLY.
+
+## 2026-12-07 — SIGNAL-UNIFY-001 parity diagnosis checkpoint
+
+- Continued from the interrupted 2026-12-06 implementation. Existing build
+  artifacts contain a 128-observation engineering audit: BLOCKED 88, NO_TRADE
+  38, WATCH_BUY 1, WATCH_SELL 1. The previously examined EURUSD development
+  exports were used; no outcomes, fills, labels or model results were inferred.
+- Existing log `runtime/verification/unified_full_tests_20261206.log` records
+  193 passing tests. MetaEditor logs record 0 errors/0 warnings for the EA,
+  verifier and MQL unit script. These are software/compile checks only.
+- Ran `.venv/Scripts/python.exe -m ict_statistical_edge.confluence_audit verify
+  --directory reports/generated/confluence_unified_20261206_v2 --actual
+  runtime/verification/mt5_confluence_20261206/MQL5/Files/confluence_actual_unattended.csv`.
+  It failed closed with `record set mismatch: missing=2, extra=2`; do not claim
+  MQL/Python parity. The actual file contains 28,008 records, plus header.
+- Runtime terminal log shows successful synchronization to MetaQuotes demo and
+  “trading has been enabled.” No order/fill was observed, but this invalidates
+  the assumption that the run was offline. Do not reuse inherited account
+  configuration; next runtime attempt must prove network isolation first.
+- No model training, broker performance backtest, ONNX, or prospective demo
+  forward test ran. Decision remains **NO VALIDATED EDGE / NO TRADE** and
+  **SIGNAL ONLY**. Next: inspect exact expected-only/actual-only keys, correct
+  only a demonstrated implementation defect (never weaken comparator), then
+  consider parity rerun in a verified offline terminal.
+
 ## 2026-12-04 — CZ-ENGINE-001 resumed software verification
 
 - Resumed from the recorded pause without altering broker exports or prior

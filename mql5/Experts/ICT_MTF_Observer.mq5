@@ -1,5 +1,5 @@
 #property strict
-#property version "1.10"
+#property version "1.20"
 #property description "Closed-bar MTF research observer. NO VALIDATED EDGE. No orders."
 #include "../Include/MTFObserverCore.mqh"
 #include "../Include/ConfluenceZoneCore.mqh"
@@ -8,6 +8,7 @@
 enum ObserverMode { SIGNAL_ONLY=0, DEMO_AUTO_UNAVAILABLE=1, LIVE_AUTO_UNAVAILABLE=2 };
 input ObserverMode InpMode=SIGNAL_ONLY;
 input ENUM_TIMEFRAMES InpBase=PERIOD_M5;
+input bool InpAutoObserverContexts=true;
 input ENUM_TIMEFRAMES InpContext1=PERIOD_M15;
 input ENUM_TIMEFRAMES InpContext2=PERIOD_H1;
 input ENUM_TIMEFRAMES InpContext3=PERIOD_H4;
@@ -39,6 +40,12 @@ int OnInit()
 {
    if(InpMode!=SIGNAL_ONLY) { Print("Auto modes unavailable: evidence gates not satisfied"); return INIT_PARAMETERS_INCORRECT; }
    frames[0]=InpBase; frames[1]=InpContext1; frames[2]=InpContext2; frames[3]=InpContext3; frames[4]=InpContext4;
+   if(InpAutoObserverContexts)
+   {
+      if(InpBase!=PERIOD_M5 && InpBase!=PERIOD_M15) return INIT_PARAMETERS_INCORRECT;
+      frames[1]=InpBase==PERIOD_M5?PERIOD_M15:PERIOD_M30;
+      frames[2]=PERIOD_H1;frames[3]=PERIOD_H4;frames[4]=PERIOD_D1;
+   }
    for(int k=0;k<5;k++)
       if(!Supported(PeriodSeconds(frames[k])) || (k>0 && PeriodSeconds(frames[k])<=PeriodSeconds(frames[k-1])))
          return INIT_PARAMETERS_INCORRECT;

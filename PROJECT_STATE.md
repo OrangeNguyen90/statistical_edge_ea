@@ -1,6 +1,33 @@
-# Project state — 2026-12-04
+# Project state — 2026-12-07
 
 Decision: **NO VALIDATED EDGE / NO TRADE**. Research mode: **SIGNAL ONLY**. No order-sending code or deployed model is active. The full requested profitable/validated MT5 EA is not complete.
+
+## SIGNAL-UNIFY-001 / CZ-ENGINE-001 continuation — 2026-12-07
+
+- The unified observer, Python signal/audit modules, MQL core, guide, fixed
+  protocol, and 128-point broker-history audit are present in the working tree.
+  The audit is engineering-only on previously examined data: 88 BLOCKED, 38
+  NO_TRADE, one WATCH_BUY and one WATCH_SELL; no labels or outcomes were made.
+- Historical full unittest log records **193 passed**. MetaEditor logs report
+  zero errors/warnings for the observer, verifier and MQL regression script.
+- An actual verifier CSV exists in the isolated runtime (28,008 data records;
+  28,009 lines including header). The registered strict comparison was run on
+  2026-12-07 and FAILED: expected/actual key sets differ by two records each.
+  No value-level parity claim is permitted until the two missing/extra keys are
+  identified and resolved or explicitly explained without relaxing the contract.
+- Runtime log shows that the portable terminal synchronized a demo account and
+  logged trading enabled. No order/fill evidence was found; nevertheless the
+  run was not offline as intended and is not a clean isolated-runtime acceptance.
+  Do not repeat with inherited terminal configuration. Prepare a genuinely
+  offline test runtime before any rerun.
+- No market model training, performance backtest, ONNX, prospective demo
+  forward validation or profitability evidence ran. Next gate: diagnose the
+  two golden-record differences, then rerun only in a verified offline runtime;
+  retain actual logs and output hashes. SIGNAL ONLY / NO TRADE remains in force.
+- Registered `CZ-ML-ABLATION-001` as a future, not-run research family. Its
+  staged baselines, CZ ablation, MLP progression gate and DL deferral are
+  described in `docs/ML_DL_RESEARCH_ROADMAP_20261207.md`. Qualified quotes/costs
+  and signal parity are prerequisites; no additional fitting was performed.
 
 ## CZ-ENGINE-001 resumed implementation checkpoint — 2026-12-04
 
