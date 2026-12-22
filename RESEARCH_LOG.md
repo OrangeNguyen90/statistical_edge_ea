@@ -261,3 +261,5 @@
 2026-12-22 ENGINE-REF-001: [commands, hashes and limits](reports/ENGINE_REF_001.md). Display proxy only; 8 focused / 193 full passed, EA and test compiled clean, MQL runtime pending. No market trial. Next: tick/cost verification and parity. SIGNAL ONLY / NO TRADE.
 
 2026-12-22 TESTER-001 [commands and limits](docs/TESTER_001.md): isolated tester code only, final EA/script 0 errors 0 warnings; 2 focused / 195 total Python passed. No market run. Next isolated MQL runtime and verified broker costs. NO TRADE.
+
+2026-12-22 ACCOUNT-001: [commands, hashes, limitations and operation](docs/ACCOUNT_001.md). Explicit opt-in DEMO_AUTO / LIVE_AUTO code, separate from tester, default SIGNAL_ONLY. No accounts activated. Auto, Tester and ledger test compiled 0 errors/0 warnings after fixing Tester loss declaration. 6 static boundary checks and 199 full Python tests passed. No MQL runtime, training, parity, market test or deployment. NO VALIDATED EDGE / NO TRADE; next: verified costs, isolated execution/recovery and demo forward validation.

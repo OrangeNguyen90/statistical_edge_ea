@@ -55,3 +55,5 @@ M5/H1/D1 filtered transitions only, 3-bar ENGINE-REF-001 stop, free D1 target, n
 
 ## ACCOUNT-001 | 2026-12-22 | pre-implementation
 Explicit user request: opt-in demo and real execution adapter, not account activation. Reuse TESTER-001 signal, risk and exit rules unchanged. Add account binding, persistent circuit breakers, fresh transition after startup and reconciliation. Engineering checks only; no market trial, model, optimization or performance claim. Baseline 5773169309a15ff104cd885734553a3fa18ab88b.
+
+2026-12-22 ACCOUNT-001: [commands, hashes, limitations and operation](docs/ACCOUNT_001.md). Explicit opt-in DEMO_AUTO / LIVE_AUTO code, separate from tester, default SIGNAL_ONLY. No accounts activated. Auto, Tester and ledger test compiled 0 errors/0 warnings after fixing Tester loss declaration. 6 static boundary checks and 199 full Python tests passed. No MQL runtime, training, parity, market test or deployment. NO VALIDATED EDGE / NO TRADE; next: verified costs, isolated execution/recovery and demo forward validation.
